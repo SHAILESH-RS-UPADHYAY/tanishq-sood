@@ -52,3 +52,11 @@ export const frames: Frame[] = [
 ];
 
 export const frameTheme = (f: Frame): Theme => theme(f.chips[0], f.ink, f.accent);
+
+// Covers for the swatch book on the home page. Hat photographs stay off the home page (the user asked for them out
+// of the hero), so these projects show another photograph from the same case. zoom/oy crop inside the card.
+export const covers: Record<string, { src: string; alt: string; zoom?: number; oy?: number }> = {
+  'addicted-bespoken': { src: 'pdf/p16-04.jpg', alt: 'Navy oxford shoes embroidered with red flowers resting on a wooden box' },
+  'the-1930s-massacre': { src: 'pdf/p14-03.jpg', alt: 'Tailcoat, pinstripe trousers and a cane, caught mid-stride', zoom: 1.45, oy: 1 },
+  'portraits-fashion': { src: 'photos/dsc00562.jpg', alt: 'Over-the-shoulder portrait on a park path at golden hour' },
+};
