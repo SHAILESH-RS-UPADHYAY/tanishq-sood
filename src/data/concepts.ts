@@ -12,9 +12,16 @@ export type Concept = {
 
 export const concepts: Concept[] = [
   {
-    slug: 'exposure', href: '/', name: 'Exposure',
+    slug: 'swatch', href: '/', name: 'Swatch',
+    line: 'Every photograph gives the page its colours, and the page plays like an edit. The name runs behind the subject of each frame.',
+    motion: 'Colour-bar opening with timecode, type set behind the subject, click a photo to recolour the page, a five-clip timeline',
+    palette: ['#E8BF9A', '#174860', '#DAA469', '#7B1A12'], fonts: 'Archivo · Bodoni Moda · Martian Mono',
+    cover: 'hero/f1.jpg',
+  },
+  {
+    slug: 'exposure', href: '/concepts/exposure', name: 'Exposure',
     line: 'The site is a darkroom and a camera. Nothing fades in: it is exposed, focused, developed or lit.',
-    motion: 'Light-meter loader, text living in the light, focus-ring filter, shutter transitions',
+    motion: 'Text living in the light, focus-ring filter, shutter transitions',
     palette: ['#0b0a09', '#efe8dc', '#e3393b', '#f2b66d'], fonts: 'Archivo · Bodoni Moda · Martian Mono',
     cover: 'photos/img-20240423-wa0003-3.jpg',
   },

@@ -48,7 +48,7 @@ Genericness checks, and what changed because of them:
     Emotion:     A fashion poster being designed and cut in front of you.
     Motion verb: Crop, flood, cut. Edges open like a crop, colour floods from the point you
                  touched, frames change like an edit, type sets on a baseline.
-    Screenshot:  Amber page, black name across the full width, the floral blazer frame cutting
+    Screenshot:  Peach page, teal name across the full width, the teal gown frame cutting
                  through it, five swatches beside it, a five-clip timeline along the bottom.
 
 ## 4. System
@@ -61,11 +61,14 @@ Every value below is a k-means cluster centre or a highlight sample of the named
 
 | Frame | Photograph | Ground | Ink | Accent | Swatches |
 |---|---|---|---|---|---|
-| 01 | `photos/img-8967-1` floral blazer | `#B79366` | `#0A0707` | `#673316` | `#B79366 #673316 #CAA549 #51594B #0A0707` |
-| 02 | `photos/20230101-014904` blue window | `#174860` | `#BEDBEF` | `#5994B6` | `#174860 #2A6684 #5994B6 #99C3DC #02040E` |
-| 03 | `photos/5-1` bat suit | `#E1E1DD` | `#11100F` | `#5E5752` | `#E1E1DD #BDBCB7 #898681 #5E5752 #11100F` |
-| 04 | `photos/dsc03969` poncho at dusk | `#8DA29C` | `#0F0B0A` | `#413428` | `#8DA29C #5A7C84 #6D5F50 #413428 #0F0B0A` |
-| 05 | `photos/2-3` cream jacket | `#27221F` | `#B59480` | `#8C6E5C` | `#27221F #543D30 #8C6E5C #AA8A76 #0E0C0B` |
+| 01 | `pdf/p05-03` teal gown on peach | `#E8BF9A` | `#264A53` | `#121212` | `#E8BF9A #B28E6C #3D717A #264A53 #121212` |
+| 02 | `photos/20230101-014904` blue window | `#174860` | `#BEDBEF` | `#99C3DC` | `#174860 #2A6684 #5994B6 #99C3DC #02040E` |
+| 03 | `pdf/p10-01` black gown on amber | `#DAA469` | `#151311` | `#43211E` | `#DAA469 #F8C286 #835E3F #43211E #151311` |
+| 04 | `pdf/p09-01` red dress | `#7B1A12` | `#ECD9C5` | `#F6554C` | `#7B1A12 #C52E27 #F6554C #D1A98A #251D16` |
+| 05 | `photos/img-4692-1` trench coat | `#D6CCB8` | `#0D0E10` | `#815B4A` | `#D6CCB8 #A8A089 #815B4A #2E2D29 #0D0E10` |
+
+The hat photographs were dropped from the hero on the user's request (2026-12-02). Every pair is checked by
+`node scripts/check-contrast.ts`, including the ink computed for each swatch a visitor can pick.
 
 Sections after the hero take their ground from their own photograph. Colours picked by the visitor get an ink
 computed for contrast. `node scripts/check-contrast.ts` checks every declared pair and the computed ones.
@@ -134,6 +137,9 @@ subject, swatches and timeline sit under the frame, the fan becomes a snap row, 
   once with `@imgly/background-removal-node`, which is not a project dependency. Frame 02 is a luminance key,
   because everything dark in that photograph is foreground. A new hero photograph needs a new matte.
 - The type layer inside each frame is masked with its matte, so the photograph is downloaded and decoded once.
+  A second copy uses the inverse matte and draws the letters as a hairline across the subject, so a letter the
+  figure covers (the Q of TANISHQ) still reads.
+- The three PDF extracts (frames 01, 03, 04) are enlarged from about 1000 px. Ask Tanishq for the originals.
 - One h1 (the name). The copies of it inside the frames are `aria-hidden` and sit outside the heading.
 - Budgets: mobile LCP under 2.5 s, CLS under 0.05, no layout property animated.
 
