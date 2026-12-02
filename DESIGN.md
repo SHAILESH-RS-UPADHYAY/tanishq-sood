@@ -148,3 +148,10 @@ subject, swatches and timeline sit under the frame, the fan becomes a snap row, 
 - Pick between this home and the older options at `/concepts`.
 - High resolution originals for the PDF-extracted images are still needed for the case pages.
 - Case pages still use the Exposure look. They get rebuilt after a direction is picked.
+
+## 8. Built sections (home-redesign branch)
+
+Hero, Statement, Work (swatch book), Disciplines (photo-filled words), Career (year behind the portrait, weight
+by seniority), Proof (one chip per unit, brands marked with their case colour), Contact (the visitor's picked
+colour, else frame 04; flood from the bottom edge, playhead reveal of the email). Share image: `public/og.jpg`
+(frame 01). Inner pages still use `/tex/hero-wide.jpg` in `Base.astro`.
