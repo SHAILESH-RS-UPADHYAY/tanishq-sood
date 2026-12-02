@@ -1,0 +1,313 @@
+---
+// Statement. One photograph is broken into samples and redrawn, as the page scrolls, first as a photograph,
+// then as its luma waveform, then sorted into its five main colours. Same pixels all the way through.
+import { getImage } from 'astro:assets';
+import { img } from '../../lib/img';
+import { profile } from '../../data/site';
+
+const source = await getImage({ src: img('photos/20201201-192841-1.jpg'), width: 480, format: 'webp', quality: 80 });
+const craft = profile.philosophy.find((p) => p.k === 'Visual craft')!.v;
+const views = ['Photograph', 'Waveform', 'Palette'];
+---
+<section class="st" id="statement" aria-labelledby="st-title" data-ground="#0E0D0C" data-ink="#EFE9DF" data-accent="#EFE9DF">
+  <div class="st__stage">
+    <h2 id="st-title" class="st__title poster-type">
+      <span class="st__w st__w--a"><span class="st__t">Built on instinct.</span></span>
+      <span class="st__w st__w--b"><span class="st__t">Informed by data.</span></span>
+    </h2>
+
+    <div class="st__monitor">
+      <canvas
+        class="st__canvas" width="320" height="200" data-src={source.src} role="img"
+        aria-label="A still life of spices on red planks, redrawn from 16,000 samples as its luma waveform and then as its five main colours"
+      ></canvas>
+      <div class="st__grat" aria-hidden="true">
+        {[100, 75, 50, 25, 0].map((v) => <span style={`--v:${v}`}><b class="mono">{v}</b></span>)}
+      </div>
+      <ol class="st__hex" aria-hidden="true"></ol>
+      <p class="st__read mono" aria-hidden="true"><span data-read>160 × 100 samples</span></p>
+    </div>
+
+    <div class="st__side">
+      <ol class="st__views" aria-hidden="true">
+        {views.map((v, i) => <li class:list={{ 'is-on': i === 0 }}><span class="mono">{String(i + 1).padStart(2, '0')}</span>{v}</li>)}
+      </ol>
+      <p class="st__craft serif">{craft}</p>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .st { position: relative; height: 330svh; }
+  .st__stage {
+    position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: clip;
+    display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: auto 1fr auto;
+    column-gap: var(--gut); padding: calc(var(--nav-h) + 1.2rem) var(--gut) clamp(1.2rem, 4svh, 2.6rem);
+  }
+  .st__title { display: contents; font-size: clamp(2.8rem, min(9.4vw, 15svh), 10rem); }
+  .st__w { display: block; clip-path: inset(-0.2em -1em -0.12em -1em); z-index: 2; }
+  .st__w--a { grid-column: 1 / 10; grid-row: 1; align-self: start; }
+  .st__w--b { grid-column: 1 / 10; grid-row: 3; align-self: end; }
+  .st__t { display: inline-block; will-change: transform; }
+
+  .st__monitor {
+    grid-column: 5 / 13; grid-row: 2; align-self: center; justify-self: end; position: relative;
+    width: min(100%, calc((100svh - var(--nav-h) - 2 * clamp(2.8rem, min(9.4vw, 15svh), 10rem) - 4rem) * 1.6));
+    aspect-ratio: 16 / 10; margin-block: 1.2rem;
+    background: #050505; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+  .st__canvas { width: 100%; height: 100%; image-rendering: pixelated; }
+  /* graticule of the waveform: the lines sit at the same luma heights the samples are drawn at */
+  .st__grat { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+  .st__grat span {
+    position: absolute; left: 0; right: 0; top: calc(4% + (100 - var(--v)) * 0.92%); height: 1px;
+    background: color-mix(in srgb, #efe9df 18%, transparent);
+  }
+  .st__grat b { position: absolute; left: 6px; top: -1.25em; font-weight: 400; color: color-mix(in srgb, #efe9df 62%, transparent); }
+  .st__hex {
+    position: absolute; left: 0; right: 0; top: calc(100% + 8px);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 1rem;
+  }
+  .st__hex li { display: flex; align-items: center; gap: 0.45em; white-space: nowrap; color: var(--muted); opacity: 0; }
+  .st__hex i { width: 10px; height: 10px; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--line); }
+  .st__read { position: absolute; right: 8px; bottom: calc(100% + 6px); color: var(--muted); }
+
+  .st__side {
+    grid-column: 1 / 5; grid-row: 2; align-self: center; display: grid; gap: 2rem; padding-right: 1rem;
+  }
+  .st__views { display: grid; gap: 0.35rem; font-size: clamp(1.1rem, 1.6vw, 1.5rem); font-weight: 600; }
+  .st__views li { display: flex; align-items: baseline; gap: 0.8rem; color: var(--muted); transition: color 0.4s linear; }
+  .st__views li .mono { min-width: 2.4ch; }
+  .st__views li::after {
+    content: ''; flex: 1; align-self: center; height: 1.5px; max-width: 4rem; background: currentColor;
+    transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.6s var(--out);
+  }
+  .st__views li.is-on { color: var(--ink); }
+  .st__views li.is-on::after { transform: scaleX(1); }
+  .st__craft { font-size: clamp(1.15rem, 1.7vw, 1.6rem); line-height: 1.2; max-width: 21ch; text-wrap: balance; opacity: 0; }
+
+  @media (max-width: 760px), (max-aspect-ratio: 9/10) {
+    .st { height: 300svh; }
+    .st__stage { display: flex; flex-direction: column; justify-content: center; gap: 1rem; }
+    .st__title { font-size: clamp(2.6rem, 13.4vw, 5rem); }
+    .st__monitor { width: 100%; margin: 0.4rem 0 3.4rem; order: 1; }
+    .st__side { display: contents; }
+    .st__views { display: flex; gap: 1.1rem; font-size: 0.95rem; order: 2; }
+    .st__w--b { order: 3; margin-top: 0.6rem; }
+    .st__craft { order: 4; }
+    .st__views li::after { display: none; }
+    .st__craft { font-size: 1.1rem; max-width: 30ch; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .st { height: auto; }
+    .st__stage { position: relative; height: auto; min-height: 100svh; }
+    .st__craft { opacity: 1; }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, reduced } from '../../scripts/core';
+  import { hex } from '../../lib/colour';
+
+  const root = document.querySelector<HTMLElement>('.st');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const canvas = root.querySelector<HTMLCanvasElement>('.st__canvas')!;
+    const ctx = canvas.getContext('2d')!;
+    const grat = root.querySelector<HTMLElement>('.st__grat')!;
+    const hexes = root.querySelector<HTMLElement>('.st__hex')!;
+    const read = root.querySelector<HTMLElement>('[data-read]')!;
+    const views = [...root.querySelectorAll<HTMLElement>('.st__views li')];
+    const craft = root.querySelector<HTMLElement>('.st__craft')!;
+    const [lineA, lineB] = [...root.querySelectorAll<HTMLElement>('.st__t')];
+
+    const GW = 160, GH = 100, N = GW * GH;   // samples
+    const BW = GW * 2, BH = GH * 2;          // buffer pixels, 2 × 2 per sample
+    const K = 5;                             // colours in the palette
+    const PAD = 0.04 * BH;                   // luma 100 and 0 sit 4% in from the edges
+    const out = ctx.createImageData(BW, BH);
+    const acc = new Float32Array(BW * BH * 3);
+    const ease = gsap.parseEase('power3.inOut');
+    const S = {
+      x0: new Float32Array(N), y0: new Float32Array(N), x1: new Float32Array(N), y1: new Float32Array(N),
+      x2: new Float32Array(N), y2: new Float32Array(N), col: new Float32Array(N * 3), pal: new Float32Array(N * 3),
+      dA: new Float32Array(N), dB: new Float32Array(N),
+    };
+    const bars: { x: number; w: number; c: number[] }[] = [];
+    let ready = false;
+    const state = { p: reduced ? 1 : 0 };
+    let view = -1;
+
+    /* ---------- samples: photograph, waveform and palette positions for each ---------- */
+    function build(im: HTMLImageElement) {
+      const s = document.createElement('canvas');
+      s.width = GW; s.height = GH;
+      const c = s.getContext('2d', { willReadFrequently: true })!;
+      const r = im.naturalWidth / im.naturalHeight, want = GW / GH; // cover crop to 16:10
+      const sw = r > want ? im.naturalHeight * want : im.naturalWidth, sh = r > want ? im.naturalHeight : im.naturalWidth / want;
+      c.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, 0, 0, GW, GH);
+      const px = c.getImageData(0, 0, GW, GH).data;
+      const luma = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        const R = px[i * 4], G = px[i * 4 + 1], B = px[i * 4 + 2];
+        S.col.set([R, G, B], i * 3);
+        luma[i] = (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255;
+        const gx = i % GW, gy = (i / GW) | 0;
+        S.x0[i] = gx * 2; S.y0[i] = gy * 2;
+        S.x1[i] = gx * 2; S.y1[i] = PAD + (1 - luma[i]) * (BH - 2 * PAD - 2);
+        S.dA[i] = (gx / GW) * 0.26 + Math.random() * 0.08; // the scan runs left to right
+      }
+
+      // five colours by k-means. Seeds: the mean colour, then each next seed is the sample farthest from every
+      // seed so far, so small accents (the yellow spice, the white spoons) get their own bar. Same result every visit.
+      const dist = (i: number, c0: number[]) => (S.col[i * 3] - c0[0]) ** 2 + (S.col[i * 3 + 1] - c0[1]) ** 2 + (S.col[i * 3 + 2] - c0[2]) ** 2;
+      const mean = [0, 1, 2].map((ch) => { let t = 0; for (let i = 0; i < N; i++) t += S.col[i * 3 + ch]; return t / N; });
+      let cent = [mean];
+      const near = new Float32Array(N).fill(Infinity);
+      while (cent.length < K) {
+        let far = 0;
+        for (let i = 0; i < N; i++) {
+          near[i] = Math.min(near[i], dist(i, cent[cent.length - 1]));
+          if (near[i] > near[far]) far = i;
+        }
+        cent.push([...S.col.subarray(far * 3, far * 3 + 3)]);
+      }
+      const lab = new Uint8Array(N);
+      for (let it = 0; it < 12; it++) {
+        const sum = Array.from({ length: K }, () => [0, 0, 0, 0]);
+        for (let i = 0; i < N; i++) {
+          let best = 0, bd = Infinity;
+          for (let k = 0; k < K; k++) {
+            const d = dist(i, cent[k]);
+            if (d < bd) { bd = d; best = k; }
+          }
+          lab[i] = best;
+          const t = sum[best]; t[0] += S.col[i * 3]; t[1] += S.col[i * 3 + 1]; t[2] += S.col[i * 3 + 2]; t[3]++;
+        }
+        cent = cent.map((c0, k) => (sum[k][3] ? [sum[k][0] / sum[k][3], sum[k][1] / sum[k][3], sum[k][2] / sum[k][3]] : c0));
+      }
+      const L = (c0: number[]) => 0.2126 * c0[0] + 0.7152 * c0[1] + 0.0722 * c0[2];
+      const rank = [...cent.keys()].sort((a, b) => L(cent[a]) - L(cent[b])); // bars run dark to light
+      const members = rank.map((k) => [...Array(N).keys()].filter((i) => lab[i] === k).sort((a, b) => luma[b] - luma[a]));
+
+      // columns per bar by share (largest remainder), two empty columns between bars
+      const GAP = 2, free = GW - GAP * (K - 1);
+      const raw = members.map((m) => (m.length / N) * free);
+      const cols = raw.map(Math.floor);
+      raw.map((v, k) => [v - cols[k], k]).sort((a, b) => b[0] - a[0]).slice(0, free - cols.reduce((a, b) => a + b, 0)).forEach(([, k]) => cols[k]++);
+      let c0 = 0;
+      members.forEach((m, b) => {
+        const w = Math.max(1, cols[b]), cap = w * GH, cc = cent[rank[b]];
+        bars.push({ x: c0 * 2, w: w * 2, c: cc });
+        m.forEach((i, j) => {
+          const slot = Math.min(cap - 1, Math.floor((j / m.length) * cap)); // spread evenly, light at the top
+          S.x2[i] = (c0 + (slot % w)) * 2; S.y2[i] = Math.floor(slot / w) * 2;
+          S.pal.set(cc, i * 3);
+          S.dB[i] = (b / K) * 0.2 + Math.random() * 0.12;
+        });
+        c0 += w + GAP;
+      });
+
+      hexes.innerHTML = bars.map((b) => `<li class="mono"><i style="background:${hex(b.c)}"></i>${hex(b.c)}</li>`).join('');
+      ready = true;
+      draw();
+    }
+
+    /* ---------- one frame: p runs 0 → 1 over the section ---------- */
+    const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+    const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
+
+    function draw() {
+      if (!ready) return;
+      const p = state.p;
+      const A = seg(p, 0.1, 0.42);  // photograph → waveform
+      const B = seg(p, 0.54, 0.86); // waveform → palette
+      const wave = A * (1 - B);     // how much of the picture is the scope right now
+      const alpha = 1 - wave * 0.74;
+      acc.fill(0);
+
+      // the finished palette is filled solid under the samples, which hides any gaps between them
+      const solid = seg(p, 0.8, 0.9);
+      if (solid > 0) for (const b of bars) {
+        for (let y = 0; y < BH; y++) for (let x = b.x; x < b.x + b.w; x++) {
+          const o = (y * BW + x) * 3;
+          acc[o] = b.c[0] * solid; acc[o + 1] = b.c[1] * solid; acc[o + 2] = b.c[2] * solid;
+        }
+      }
+
+      for (let i = 0; i < N; i++) {
+        const ta = ease(clamp01((A - S.dA[i]) / 0.66));
+        const tb = ease(clamp01((B - S.dB[i]) / 0.68));
+        let x = S.x0[i] + (S.x1[i] - S.x0[i]) * ta, y = S.y0[i] + (S.y1[i] - S.y0[i]) * ta;
+        x += (S.x2[i] - x) * tb; y += (S.y2[i] - y) * tb;
+        const o3 = i * 3;
+        const r = (S.col[o3] + (S.pal[o3] - S.col[o3]) * tb) * alpha;
+        const g = (S.col[o3 + 1] + (S.pal[o3 + 1] - S.col[o3 + 1]) * tb) * alpha;
+        const bl = (S.col[o3 + 2] + (S.pal[o3 + 2] - S.col[o3 + 2]) * tb) * alpha;
+        const xi = x | 0, yi = y | 0;
+        for (let dy = 0; dy < 2; dy++) {
+          const row = yi + dy;
+          if (row < 0 || row >= BH) continue;
+          for (let dx = 0; dx < 2; dx++) {
+            const col = xi + dx;
+            if (col < 0 || col >= BW) continue;
+            const o = (row * BW + col) * 3;
+            if (solid > 0 && tb >= 1) { acc[o] = r; acc[o + 1] = g; acc[o + 2] = bl; } // settled: replace, do not add
+            else { acc[o] += r; acc[o + 1] += g; acc[o + 2] += bl; }
+          }
+        }
+      }
+
+      const d = out.data;
+      for (let j = 0, o = 0; j < BW * BH; j++, o += 3) {
+        const r = acc[o], g = acc[o + 1], b = acc[o + 2];
+        d[j * 4] = r; d[j * 4 + 1] = g; d[j * 4 + 2] = b; d[j * 4 + 3] = r + g + b > 0 ? 255 : 0;
+      }
+      ctx.putImageData(out, 0, 0);
+
+      // the readouts follow the same clock
+      grat.style.opacity = String(wave);
+      const v = B > 0.5 ? 2 : A > 0.5 ? 1 : 0;
+      if (v !== view) {
+        view = v;
+        views.forEach((li, k) => li.classList.toggle('is-on', k === v));
+        read.textContent = ['160 × 100 samples', 'Luma, 0 to 100', `${K} colours, sorted dark to light`][v];
+      }
+      const hx = seg(p, 0.86, 0.94);
+      hexes.querySelectorAll<HTMLElement>('li').forEach((li, k) => (li.style.opacity = String(clamp01(hx * 2 - k * 0.25))));
+    }
+
+    /* ---------- load the photograph when the section gets close ---------- */
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      const im = new Image();
+      im.decoding = 'async';
+      im.onload = () => build(im);
+      im.src = canvas.dataset.src!;
+    }, { rootMargin: '150% 0px' });
+    io.observe(root);
+
+    if (reduced) {
+      craft.style.opacity = '1';
+      return;
+    }
+
+    // one scrubbed tween drives the samples, the second line and the closing line
+    gsap.to(state, {
+      p: 1, ease: 'none', onUpdate: draw,
+      scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.6 },
+    });
+    gsap.timeline({ scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
+      .fromTo(lineB, { yPercent: 112 }, { yPercent: 0, ease: 'expo.out', duration: 0.12 }, 0.6)
+      .fromTo(craft, { opacity: 0 }, { opacity: 1, ease: 'none', duration: 0.06 }, 0.88)
+      .set({}, {}, 1);
+    gsap.fromTo(lineA, { yPercent: 112 }, {
+      yPercent: 0, duration: 1.1, ease: 'expo.out',
+      scrollTrigger: { trigger: root, start: 'top 72%', toggleActions: 'play none none reverse' },
+    });
+    ScrollTrigger.refresh();
+  }
+</script>
