@@ -1,6 +1,5 @@
 ---
 import '../styles/global.css';
-import Loader from '../components/Loader.astro';
 import { profile } from '../data/site';
 // Same files the @fontsource CSS references, preloaded so text never reflows on font swap.
 import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
@@ -42,14 +41,12 @@ const year = new Date().getFullYear();
     <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
     <script is:inline>
-      // Decide the entrance before first paint: shutter (internal nav), full loader (first visit), or quick flash.
+      // Decide the entrance before first paint: shutter (internal nav) or straight into the page reveals.
       (function () {
         var s = sessionStorage, h = document.documentElement;
         try {
           if (s.getItem('ts-enlarge') === '1') h.classList.add('enlarge-in');
           else if (s.getItem('ts-shutter') === '1') h.classList.add('shutter-closed');
-          else if (!s.getItem('ts-visited')) h.classList.add('first-visit');
-          else h.classList.add('quick-visit');
         } catch (e) {}
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('reduced');
       })();
@@ -88,7 +85,6 @@ const year = new Date().getFullYear();
       <a href="#main" data-top class="link-line">Back to top</a>
     </footer>
 
-    <Loader />
     <div class="af" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><span class="af__label"></span></div>
     <div class="grain" aria-hidden="true"></div>
     <div class="strobe" aria-hidden="true"></div>
@@ -98,9 +94,11 @@ const year = new Date().getFullYear();
     </div>
 
     <script>
-      import '../scripts/core';
+      import { markReady } from '../scripts/core';
       import '../scripts/chrome';
       import '../scripts/reveals';
+      // No loader on inner pages. Unless the shutter is opening (chrome.ts handles that), start the reveals now.
+      if (!document.documentElement.classList.contains('shutter-closed')) markReady();
     </script>
   </body>
 </html>
