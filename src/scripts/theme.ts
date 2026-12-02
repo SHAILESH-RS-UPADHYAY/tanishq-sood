@@ -55,7 +55,9 @@ export function zone(el: Element, t: Theme) {
     onToggle: (self) => {
       if (!self.isActive) return;
       active = el;
-      paint(zones.get(el)!);
+      // a zone marked data-flood arrives as a flood from the bottom edge when it is reached on the way down
+      const up = self.direction === 1 && el.hasAttribute('data-flood');
+      paint(zones.get(el)!, up ? { x: innerWidth / 2, y: innerHeight } : undefined);
     },
   });
 }
@@ -72,5 +74,8 @@ document.querySelectorAll<HTMLElement>('[data-ground]').forEach((el) =>
 /* ---------- the colour the visitor picked, kept for the contact section ---------- */
 export const picked = {
   get: () => { try { return sessionStorage.getItem('ts-pick'); } catch { return null; } },
-  set: (c: string) => { try { sessionStorage.setItem('ts-pick', c); } catch {} },
+  set: (c: string) => {
+    try { sessionStorage.setItem('ts-pick', c); } catch {}
+    dispatchEvent(new CustomEvent('ts:pick', { detail: c }));
+  },
 };

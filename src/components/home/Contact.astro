@@ -1,0 +1,156 @@
+---
+// Contact. The section takes the colour the visitor picked at the top of the page, or frame 04's red if they
+// picked none, and floods in with it. The email crosses the width under a playhead that reads the visit's timecode.
+import { profile } from '../../data/site';
+import { frames, frameTheme } from '../../data/home';
+
+const k = 3; // frame 04, the red dress
+const t = frameTheme(frames[k]);
+const from = `from frame ${String(k + 1).padStart(2, '0')}`;
+const [user, domain] = profile.email.split('@');
+---
+<section class="ct" id="contact" aria-labelledby="ct-title" data-ground={t.ground} data-ink={t.ink} data-accent={t.accent} data-flood data-from={from}>
+  <h2 id="ct-title" class="sr-only">Contact</h2>
+  <div class="ct__in wrap">
+    <p class="ct__open">Open to senior creative, content and photography roles, relocation, and freelance shoots across India and abroad.</p>
+
+    <div class="ct__clip">
+      <a class="ct__mail poster-type" href={`mailto:${profile.email}`}><span class="ct__fit">{user}<br />@{domain}</span></a>
+      <span class="ct__head" aria-hidden="true"><b class="mono">00:00:00:00</b></span>
+    </div>
+
+    <div class="ct__bar">
+      <button type="button" class="pill ct__copy" data-email={profile.email}><span aria-live="polite">Copy email</span></button>
+      <a class="link" href={profile.instagram.href} target="_blank" rel="noopener noreferrer">Instagram {profile.instagram.label}</a>
+      <a class="link" href={profile.linkedin.href} target="_blank" rel="noopener noreferrer">{profile.linkedin.label}</a>
+    </div>
+
+    <dl class="ct__meta">
+      <div><dt>{profile.city}</dt><dd class="mono" data-clock>--:-- IST</dd></div>
+      <div><dt data-golden-label>Next golden hour</dt><dd class="mono" data-golden>--:-- IST</dd></div>
+      <div><dt>This colour</dt><dd class="mono"><i></i><span data-pick>{t.ground}</span> · <span data-pick-from>{from}</span></dd></div>
+    </dl>
+  </div>
+</section>
+
+<style is:global>
+  .ct { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding-block: calc(var(--nav-h) + 4rem) 4rem; }
+  .ct__open { max-width: 34ch; font-size: clamp(1.15rem, 1.75vw, 1.65rem); font-weight: 500; line-height: 1.3; text-wrap: pretty; }
+
+  .ct__clip { position: relative; margin-top: clamp(2rem, 5vw, 3.6rem); }
+  .ct__mail { display: block; line-height: 0.86; padding-top: 0.05em; }
+  .ct__fit { display: inline-block; white-space: nowrap; }
+  .ct__fit br { display: none; }
+  .ct__mail:focus-visible { outline-offset: 8px; }
+  .ct__head {
+    position: absolute; left: 0; top: -1.6rem; bottom: -0.6rem; width: 2px; background: var(--ink);
+    visibility: hidden; pointer-events: none;
+  }
+  .ct__head b {
+    position: absolute; left: 0; top: 0; translate: 0 -100%; padding: 3px 6px; border-radius: 3px;
+    background: var(--ink); color: var(--ground); white-space: nowrap;
+  }
+
+  .ct__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 2rem; margin-top: clamp(2rem, 4vw, 3rem); }
+  .ct__copy { min-width: 10.5rem; justify-content: center; }
+  .ct__meta {
+    display: flex; flex-wrap: wrap; gap: 1.2rem clamp(2rem, 5vw, 4.5rem); margin-top: clamp(3rem, 7vw, 5.5rem);
+    padding-top: 1.2rem; border-top: 1px solid var(--line);
+  }
+  .ct__meta dt { color: var(--muted); font-size: 0.9rem; }
+  .ct__meta dd { margin: 0.35rem 0 0; display: flex; align-items: center; gap: 0.5rem; }
+  .ct__meta dd i { width: 10px; height: 10px; border-radius: 2px; background: var(--ground); box-shadow: 0 0 0 1px var(--ink); }
+
+  @media (max-width: 760px) {
+    .ct__fit br { display: inline; }
+    .ct__meta { flex-direction: column; }
+  }
+</style>
+
+<script>
+  import { gsap, reduced } from '../../scripts/core';
+  import { fit } from '../../scripts/fit';
+  import { retheme, picked } from '../../scripts/theme';
+  import { theme } from '../../lib/colour';
+  import { nextGoldenHour } from '../../scripts/sun';
+
+  const sec = document.querySelector<HTMLElement>('.ct');
+  if (sec) init(sec);
+
+  function init(sec: HTMLElement) {
+    fit([sec.querySelector<HTMLElement>('.ct__fit')!]);
+
+    /* ---------- the colour: the visitor's pick, or frame 04 ---------- */
+    const own = theme(sec.dataset.ground!, sec.dataset.ink, sec.dataset.accent);
+    const hex = sec.querySelector<HTMLElement>('[data-pick]')!;
+    const src = sec.querySelector<HTMLElement>('[data-pick-from]')!;
+    const show = (c: string | null) => {
+      retheme(sec, c ? theme(c) : own);
+      hex.textContent = (c ?? own.ground).toUpperCase();
+      src.textContent = c ? 'your pick' : sec.dataset.from!;
+    };
+    show(picked.get());
+    addEventListener('ts:pick', (e) => show((e as CustomEvent<string>).detail));
+
+    /* ---------- Chandigarh time and the next golden hour ---------- */
+    const clock = sec.querySelector<HTMLElement>('[data-clock]')!;
+    const golden = sec.querySelector<HTMLElement>('[data-golden]')!;
+    const goldenLabel = sec.querySelector<HTMLElement>('[data-golden-label]')!;
+    const ist = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
+    const tick = () => {
+      const now = new Date();
+      const g = nextGoldenHour(30.7333, 76.7794, now);
+      clock.textContent = `${ist.format(now)} IST`;
+      goldenLabel.textContent = g.now ? 'Golden hour now, until' : `Next golden hour, ${g.kind}`;
+      golden.textContent = `${ist.format(g.at)} IST`;
+    };
+    tick();
+    setInterval(tick, 30000);
+
+    /* ---------- copy the address ---------- */
+    const copy = sec.querySelector<HTMLButtonElement>('.ct__copy')!;
+    const label = copy.querySelector('span')!;
+    let reset = 0;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(copy.dataset.email!);
+        label.textContent = 'Copied';
+      } catch {
+        label.textContent = 'Copy failed';
+      }
+      clearTimeout(reset);
+      reset = window.setTimeout(() => (label.textContent = 'Copy email'), 2400);
+    });
+
+    if (reduced) return;
+
+    /* ---------- arrival: the line rises, then a playhead crosses the email and leaves it behind ---------- */
+    const open = sec.querySelector<HTMLElement>('.ct__open')!;
+    const mail = sec.querySelector<HTMLElement>('.ct__mail')!;
+    const head = sec.querySelector<HTMLElement>('.ct__head')!;
+    const tc = head.querySelector('b')!;
+    const rest = sec.querySelectorAll<HTMLElement>('.ct__bar, .ct__meta');
+    const two = (n: number) => String(Math.floor(n)).padStart(2, '0');
+    // the playhead reads how long this visit has run, at 25 frames a second
+    const stamp = () => {
+      const s = performance.now() / 1000;
+      return `${two(s / 3600)}:${two((s / 60) % 60)}:${two(s % 60)}:${two((s % 1) * 25)}`;
+    };
+    const sweep = { p: 0 };
+    const draw = () => {
+      mail.style.clipPath = `inset(-12% ${((1 - sweep.p) * 100).toFixed(2)}% -12% 0%)`;
+      head.style.transform = `translateX(${(sweep.p * mail.offsetWidth).toFixed(1)}px)`;
+      tc.textContent = stamp();
+      tc.style.translate = `${(-sweep.p * 100).toFixed(1)}% -100%`; // the readout crosses from the right of the line to its left
+    };
+    draw();
+    gsap.set(open, { clipPath: 'inset(0% 0% 100% 0%)', y: 18 });
+    gsap.set(rest, { autoAlpha: 0, y: 14 });
+    gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top 55%', once: true } })
+      .to(open, { clipPath: 'inset(0% 0% -10% 0%)', y: 0, duration: 0.9, ease: 'expo.out' }, 0)
+      .set(head, { visibility: 'visible' }, 0.15)
+      .to(sweep, { p: 1, duration: 1.5, ease: 'expo.inOut', onUpdate: draw, onComplete: () => mail.style.removeProperty('clip-path') }, 0.15)
+      .to(head, { autoAlpha: 0, duration: 0.35, ease: 'power1.out' }, 1.9)
+      .to(rest, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out', stagger: 0.08 }, 1.35);
+  }
+</script>

@@ -70,3 +70,16 @@ export const disciplineFills: Record<string, string> = {
   ai: 'ai/twilight-rooftop-editorial.jpg',
   design: 'design/brand-kit.jpg',
 };
+
+// The case page each brand appears in. The proof list marks the brand with that card's colour and links to it.
+export const brandCase: Record<string, string> = {
+  'Addicted Bespoken': 'addicted-bespoken',
+  'Saleberate': 'saleberate',
+  'Re-Made2Love': 're-made2love',
+  'KOS Couture': 'ai-art-direction',
+  'The Dress Outlet': 'ai-art-direction',
+  'Webvory': 'ai-art-direction',
+  'Jameson Connects': 'live',
+  'Dream Home Constructions': 'interiors',
+  'MyFrank': 'brand-social',
+};

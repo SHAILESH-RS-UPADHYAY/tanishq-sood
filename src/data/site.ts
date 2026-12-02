@@ -15,9 +15,9 @@ export const profile = {
   ],
 };
 
-export const numbers = [
+export const numbers: { value: number; min?: number; suffix: string; label: string }[] = [
   { value: 25, suffix: '+', label: 'Campaigns and lookbooks directed' },
-  { value: 70, suffix: '%', label: 'Engagement lift in six months' },
+  { value: 70, min: 60, suffix: '%', label: 'Instagram engagement lift in six months' },
   { value: 30, suffix: '+', label: 'Freelance clients since 2020' },
   { value: 5, suffix: '+', label: 'Years behind the camera' },
 ];
