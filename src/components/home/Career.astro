@@ -1,0 +1,171 @@
+---
+// Career. Tanishq's portrait holds still while the years run behind him: the numeral sits in front of the
+// backdrop and behind him (same matte trick as the hero). Each role is set heavier than the one before it.
+import { Picture } from 'astro:assets';
+import { img } from '../../lib/img';
+import { timeline, recognition } from '../../data/site';
+
+const GROUND = '#141312';
+const weights = [300, 420, 560, 720, 900];
+const steps = timeline.map((t, i) => ({ ...t, year: t.when.slice(-4), w: weights[i] ?? 900 }));
+const first = steps[0].year.split('');
+const payload = JSON.stringify(steps.map(({ year, w }) => ({ year, w })));
+---
+<section class="cr" id="career" aria-labelledby="cr-title" data-ground={GROUND} data-ink="#D3D3D3" data-accent="#D3D3D3">
+  <h2 id="cr-title" class="sr-only">Career</h2>
+  <div class="cr__track" data-steps={payload}>
+    <div class="cr__stage">
+      <div class="cr__art">
+        <p class="cr__year poster-type" aria-hidden="true" style={`font-weight:${steps[0].w}`}>
+          {first.map((d, k) => <span class="cr__d"><span class="cr__di" data-k={k}>{d}</span></span>)}
+        </p>
+        <figure class="cr__frame">
+          <Picture
+            src={img('hero/portrait.jpg')} alt="Black and white portrait of Tanishq Sood seated in a black suit, adjusting his glasses"
+            formats={['avif', 'webp']} widths={[400, 640, 900]} sizes="(max-width: 760px) 60vw, 30vw" loading="lazy"
+          />
+          <div class="cr__cut" aria-hidden="true">
+            <div class="cr__proxy">
+              <p class="cr__year poster-type" style={`font-weight:${steps[0].w}`}>
+                {first.map((d, k) => <span class="cr__d"><span class="cr__di" data-k={k}>{d}</span></span>)}
+              </p>
+            </div>
+          </div>
+        </figure>
+      </div>
+
+      <ol class="cr__roles">
+        {steps.map((s, i) => (
+          <li class:list={{ 'is-on': i === 0 }}>
+            <span class="mono">{s.when}</span>
+            <b style={`font-weight:${s.w}`}>{s.role}</b>
+            <span class="cr__where">{s.where}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+
+  <div class="cr__also wrap">
+    <h3>Credits and study</h3>
+    <ul>
+      {recognition.map((r) => <li><b>{r.what}</b><span>{r.note}</span></li>)}
+    </ul>
+  </div>
+</section>
+
+<style is:global>
+  .cr { position: relative; --twin: #141312; }
+  .cr__track { position: relative; height: calc(100svh + 4 * 55svh); }
+  .cr__stage {
+    position: sticky; top: 0; height: 100svh; min-height: 600px; overflow: clip;
+    display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gut); align-items: center;
+    padding: calc(var(--nav-h) + 1rem) var(--gut) 1.6rem;
+  }
+
+  /* the art box and the frame share a centre, so the copy of the year inside the frame lines up with the one behind */
+  .cr__art {
+    grid-column: 1 / 8; justify-self: center; position: relative;
+    --fh: min(74svh, 680px); --fw: calc(var(--fh) * 2 / 3); --aw: min(calc(var(--fw) * 2.05), 56vw); --ah: var(--fh);
+    width: var(--aw); height: var(--ah);
+  }
+  .cr__year {
+    position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%); margin: 0;
+    display: flex; font-size: calc(var(--fh) * 0.6); line-height: 0.78; white-space: nowrap; color: var(--ink);
+  }
+  .cr__d { display: block; clip-path: inset(-0.1em -0.05em -0.08em -0.05em); }
+  .cr__di { display: block; }
+  .cr__frame {
+    position: absolute; left: calc((var(--aw) - var(--fw)) / 2); top: 0; width: var(--fw); height: var(--fh);
+    margin: 0; overflow: hidden; background: #cfcfcf;
+  }
+  .cr__frame picture, .cr__frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cr__cut {
+    position: absolute; inset: 0;
+    -webkit-mask: url(/mask/portrait.webp) center / 100% 100% no-repeat; mask: url(/mask/portrait.webp) center / 100% 100% no-repeat;
+  }
+  .cr__proxy { position: absolute; left: calc((var(--fw) - var(--aw)) / 2); top: 0; width: var(--aw); height: var(--ah); }
+  .cr__proxy .cr__year { color: var(--twin); }
+
+  .cr__roles { grid-column: 8 / 13; display: grid; gap: clamp(0.9rem, 2.4svh, 1.6rem); }
+  .cr__roles li { display: grid; gap: 0.15rem; color: var(--muted); transition: color 0.5s linear; }
+  .cr__roles li.is-on { color: var(--ink); }
+  .cr__roles b { font-size: clamp(1.5rem, min(2.5vw, 4.4svh), 2.6rem); line-height: 1.02; letter-spacing: -0.015em; font-stretch: 88%; }
+  .cr__where { font-size: 0.95rem; }
+
+  .cr__also { padding-block: clamp(3rem, 7vw, 6rem) clamp(5rem, 10vw, 8rem); display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gut); }
+  .cr__also h3 { grid-column: 1 / 4; font-weight: 650; padding-top: 0.9rem; }
+  .cr__also ul { grid-column: 4 / 13; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.4rem var(--gut); }
+  .cr__also li { display: grid; gap: 0.25rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+  .cr__also b { font-weight: 650; }
+  .cr__also span { color: var(--muted); font-size: 0.95rem; }
+
+  @media (max-width: 760px), (max-aspect-ratio: 9/10) {
+    .cr__track { height: calc(100svh + 4 * 42svh); }
+    .cr__stage { display: flex; flex-direction: column; justify-content: center; gap: 1.4rem; }
+    .cr__art { --fh: min(46svh, 108vw); --aw: min(calc(var(--fw) * 2.05), calc(100vw - 2 * var(--gut))); }
+    .cr__year { font-size: min(calc(var(--fh) * 0.6), 58vw); }
+    .cr__roles { gap: 0.55rem; align-self: stretch; }
+    .cr__roles li { grid-template-columns: 4.2rem 1fr; column-gap: 0.8rem; align-items: baseline; }
+    .cr__roles b { font-size: 1.12rem; }
+    .cr__where { display: none; }
+    .cr__also { display: block; }
+    .cr__also ul { grid-template-columns: 1fr; margin-top: 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cr__track { height: auto; }
+    .cr__stage { position: relative; height: auto; min-height: 100svh; }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, reduced } from '../../scripts/core';
+
+  const track = document.querySelector<HTMLElement>('.cr__track');
+  if (track) init(track);
+
+  function init(track: HTMLElement) {
+    const steps: { year: string; w: number }[] = JSON.parse(track.dataset.steps!);
+    const roles = [...track.querySelectorAll<HTMLElement>('.cr__roles li')];
+    const years = [...track.querySelectorAll<HTMLElement>('.cr__year')];
+    const frame = track.querySelector<HTMLElement>('.cr__frame')!;
+    const digit = (k: number) => [...track.querySelectorAll<HTMLElement>(`.cr__di[data-k="${k}"]`)];
+    let at = 0;
+    let roll: gsap.core.Timeline | null = null;
+
+    // like an odometer: only the digits that change roll, the weight of the numeral follows the role
+    function go(i: number, instant = false) {
+      if (i === at) return;
+      roll?.progress(1).kill();
+      const from = steps[at].year, to = steps[i].year;
+      at = i;
+      roles.forEach((r, k) => r.classList.toggle('is-on', k === i));
+      const swap = () => {
+        years.forEach((y) => (y.style.fontWeight = String(steps[i].w)));
+        for (let k = 0; k < 4; k++) digit(k).forEach((d) => (d.textContent = to[k]));
+      };
+      if (instant || reduced) return swap();
+      roll = gsap.timeline();
+      const moving = [0, 1, 2, 3].filter((k) => from[k] !== to[k]);
+      moving.forEach((k, n) => {
+        roll!.to(digit(k), { yPercent: -110, duration: 0.3, ease: 'power2.in', overwrite: 'auto' }, n * 0.06)
+          .add(() => digit(k).forEach((d) => (d.textContent = to[k])), n * 0.06 + 0.3)
+          .fromTo(digit(k), { yPercent: 110 }, { yPercent: 0, duration: 0.75, ease: 'expo.out', immediateRender: false }, n * 0.06 + 0.3);
+      });
+      roll.add(() => years.forEach((y) => (y.style.fontWeight = String(steps[i].w))), moving.length ? 0.3 : 0);
+    }
+
+    if (reduced) return go(steps.length - 1, true);
+
+    ScrollTrigger.create({
+      trigger: track, start: 'top top', end: 'bottom bottom',
+      onUpdate: (self) => go(Math.min(steps.length - 1, Math.floor(self.progress * steps.length))),
+    });
+
+    // the portrait opens like a crop and the year rises behind it, once
+    gsap.timeline({ scrollTrigger: { trigger: track, start: 'top 62%', once: true } })
+      .fromTo(frame, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'expo.inOut', clearProps: 'clipPath' })
+      .fromTo(track.querySelectorAll('.cr__di'), { yPercent: 110 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.05 }, 0.35)
+      .fromTo(roles, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out', stagger: 0.07 }, 0.5);
+  }
+</script>
