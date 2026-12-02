@@ -7,6 +7,7 @@ import { inkFor } from '../lib/colour';
 import Hero from '../components/home/Hero.astro';
 import Statement from '../components/home/Statement.astro';
 import Work from '../components/home/Work.astro';
+import Disciplines from '../components/home/Disciplines.astro';
 import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import monoFont from '@fontsource-variable/martian-mono/files/martian-mono-latin-wdth-normal.woff2?url';
 import serifFont from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-italic.woff2?url';
@@ -68,6 +69,7 @@ const no = (i: number) => String(i + 1).padStart(2, '0');
       <Hero />
       <Statement />
       <Work />
+      <Disciplines />
     </main>
 
     <footer class="foot">

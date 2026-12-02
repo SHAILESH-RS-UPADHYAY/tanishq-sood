@@ -60,3 +60,13 @@ export const covers: Record<string, { src: string; alt: string; zoom?: number; o
   'the-1930s-massacre': { src: 'pdf/p14-03.jpg', alt: 'Tailcoat, pinstripe trousers and a cane, caught mid-stride', zoom: 1.45, oy: 1 },
   'portraits-fashion': { src: 'photos/dsc00562.jpg', alt: 'Over-the-shoulder portrait on a park path at golden hour' },
 };
+
+// Photographs that fill the discipline words on the home page (no hats, see covers above).
+export const disciplineFills: Record<string, string> = {
+  photography: 'pdf/p09-03.jpg',
+  direction: 'pdf/p11-01.jpg',
+  strategy: 'photos/20221207-145532.jpg',
+  film: 'photos/20230408-210053.jpg',
+  ai: 'ai/twilight-rooftop-editorial.jpg',
+  design: 'design/brand-kit.jpg',
+};

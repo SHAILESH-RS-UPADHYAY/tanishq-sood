@@ -1,0 +1,89 @@
+---
+// Disciplines. Six names set as one poster, each line fitted to the full width and filled with a photograph.
+// A line opens like a crop band as it arrives, and the photograph inside the letters pans with the scroll.
+import { getImage } from 'astro:assets';
+import { img } from '../../lib/img';
+import { disciplines } from '../../data/site';
+import { projects } from '../../data/projects';
+import { disciplineFills } from '../../data/home';
+
+const rows = await Promise.all(disciplines.map(async (d) => {
+  const fill = await getImage({ src: img(disciplineFills[d.id] ?? d.image), width: 1400, format: 'webp', quality: 72 });
+  const count = projects.filter((p) => (p.disciplines as string[]).includes(d.id)).length;
+  return { ...d, fill: fill.src, count };
+}));
+---
+<section class="dx" id="disciplines" aria-labelledby="dx-title" data-ground="#F1ECE3" data-ink="#0B0A09" data-accent="#0B0A09">
+  <h2 id="dx-title" class="sr-only">Disciplines</h2>
+  <ol class="dx__list wrap">
+    {rows.map((r) => (
+      <li class="dx__row">
+        <h3 class="dx__word poster-type" data-bg={r.fill}>{r.name}</h3>
+        <p class="dx__meta">
+          <span>{r.items}</span>
+          <span class="mono">{r.id === 'ai' && 'AI-generated image · '}{r.count} {r.count === 1 ? 'project' : 'projects'}</span>
+        </p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style is:global>
+  .dx { position: relative; padding-block: clamp(5rem, 12vw, 10rem); }
+  .dx__row { border-top: 1px solid var(--line); padding: clamp(0.5rem, 1.2vw, 1rem) 0 clamp(1rem, 2.4vw, 2rem); overflow: hidden; }
+  .dx__row:last-child { border-bottom: 1px solid var(--line); }
+  .dx__word {
+    display: inline-block; white-space: nowrap; font-size: clamp(3rem, 11vw, 12rem); line-height: 0.86;
+    padding-top: 0.04em; background-repeat: no-repeat; background-size: 100% auto; background-position: 50% 50%;
+    transition: background-size 0.9s var(--out);
+  }
+  /* the photograph shows through the letters once it has loaded; a hairline keeps light passages legible */
+  .dx__word.has-bg {
+    background-image: var(--bg); color: transparent; -webkit-background-clip: text; background-clip: text;
+    -webkit-text-stroke: max(1px, 0.0035em) color-mix(in srgb, var(--ink) 38%, transparent);
+  }
+  .dx__row:hover .dx__word { background-size: 108% auto; }
+  .dx__meta {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 2rem; margin-top: 0.6rem;
+    font-size: 0.98rem; font-weight: 500;
+  }
+  .dx__meta .mono { color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .dx__word { transition: none; } }
+</style>
+
+<script>
+  import { gsap, reduced } from '../../scripts/core';
+  import { fit } from '../../scripts/fit';
+
+  const root = document.querySelector<HTMLElement>('.dx');
+  if (root) {
+    const words = [...root.querySelectorAll<HTMLElement>('.dx__word')];
+    fit(words);
+
+    // photographs load when their line gets close
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const el = e.target as HTMLElement;
+      io.unobserve(el);
+      const im = new Image();
+      im.onload = () => { el.style.setProperty('--bg', `url(${el.dataset.bg})`); el.classList.add('has-bg'); };
+      im.src = el.dataset.bg!;
+    }), { rootMargin: '60% 0px' });
+    words.forEach((w) => io.observe(w));
+
+    if (!reduced) {
+      root.querySelectorAll<HTMLElement>('.dx__row').forEach((row) => {
+        const word = row.querySelector<HTMLElement>('.dx__word')!;
+        // the band opens from its centre line, then the details settle under it
+        gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 86%', once: true } })
+          .fromTo(word, { clipPath: 'inset(50% -2% 50% -2%)' }, { clipPath: 'inset(0% -2% 0% -2%)', duration: 1.1, ease: 'expo.inOut', clearProps: 'clipPath' })
+          .fromTo(row.querySelector('.dx__meta'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out' }, 0.55);
+        // the photograph pans inside the letters while the line crosses the screen
+        gsap.fromTo(word, { backgroundPositionY: '12%' }, {
+          backgroundPositionY: '88%', ease: 'none',
+          scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: true },
+        });
+      });
+    }
+  }
+</script>
