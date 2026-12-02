@@ -1,0 +1,195 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { projects } from '../data/projects';
+
+// Category per chapter, so the archive can be filtered by kind of picture.
+const chapterCat: Record<string, string> = {
+  'Footwear launch': 'Product', Accessories: 'Product', Roads: 'Travel', 'Still life': 'Still life', Concepts: 'Concepts', Streets: 'Street',
+};
+const projectCat: Record<string, string> = {
+  'addicted-bespoken': 'Menswear', 'the-1930s-massacre': 'Menswear', 'portraits-fashion': 'Fashion', live: 'Live',
+  interiors: 'Interiors', saleberate: 'Product', 'street-travel': 'Street',
+};
+type Tile = { src: string; alt: string; cat: string; from: string; slug: string };
+const seen = new Set<string>();
+const tiles: Tile[] = [];
+for (const p of projects) {
+  if (!projectCat[p.slug]) continue;
+  const push = (src: string, alt: string, cat: string) => {
+    if (seen.has(src) || !/^(photos|pdf|interiors)\//.test(src)) return;
+    seen.add(src);
+    tiles.push({ src, alt, cat, from: p.title, slug: p.slug });
+  };
+  push(p.cover.src, p.cover.alt, projectCat[p.slug]);
+  for (const c of p.chapters) for (const s of c.shots ?? []) push(s.src, s.alt, chapterCat[c.title] ?? projectCat[p.slug]);
+}
+// a few frames that live only in the archive
+const extras: Tile[] = [
+  { src: 'photos/20240815-202425.jpg', alt: 'Wall of framed street photographs on an orange textured wall', cat: 'Street', from: 'Archive', slug: '' },
+  { src: 'photos/20221103-183246.jpg', alt: 'A single street lamp lighting trees over an empty road at night', cat: 'Travel', from: 'Archive', slug: '' },
+  { src: 'photos/20240329-071754.jpg', alt: 'Mountain valley in morning light with power lines and a river', cat: 'Travel', from: 'Archive', slug: '' },
+  { src: 'photos/20240329-165504.jpg', alt: 'Forest camp with a wooden fence, gazebo and orange tents', cat: 'Travel', from: 'Archive', slug: '' },
+  { src: 'photos/dsc00394.jpg', alt: 'Sun flaring through a pine forest on a hillside', cat: 'Travel', from: 'Archive', slug: '' },
+  { src: 'photos/20201201-190732.jpg', alt: 'Flat lay of an open book, pocket watch, red and yellow roses on red planks', cat: 'Still life', from: 'Archive', slug: '' },
+  { src: 'pdf/p01-03.jpg', alt: 'Hand holding a plate of cheesecake beside a bowl of mango dip', cat: 'Still life', from: 'Archive', slug: '' },
+  { src: 'pdf/p08-07.jpg', alt: 'Book titled pieces of her on wood with dried flowers', cat: 'Still life', from: 'Archive', slug: '' },
+  { src: 'pdf/p02-05.jpg', alt: 'Two concrete pillars against a pale sky with a bird on one', cat: 'Concepts', from: 'Archive', slug: '' },
+  { src: 'pdf/p20-03.jpg', alt: 'Black and white shadow of a hand reaching across a wall', cat: 'Concepts', from: 'Archive', slug: '' },
+  { src: 'pdf/p21-01.jpg', alt: 'Black and white spiral staircase in hard light', cat: 'Concepts', from: 'Archive', slug: '' },
+  { src: 'pdf/p21-02.jpg', alt: 'Black and white study of a striped calathea leaf', cat: 'Concepts', from: 'Archive', slug: '' },
+  { src: 'pdf/p21-03.jpg', alt: 'Black and white frame of three cyclists on an open road', cat: 'Travel', from: 'Archive', slug: '' },
+  { src: 'pdf/p05-01.jpg', alt: 'Woman in a teal Victorian gown with a black feather fan', cat: 'Fashion', from: 'Archive', slug: '' },
+  { src: 'pdf/p08-05.jpg', alt: 'Back view of a black ball gown mid-twirl on a peach backdrop', cat: 'Fashion', from: 'Archive', slug: '' },
+  { src: 'pdf/p08-06.jpg', alt: 'Woman in a red wrap dress and western boots on a jute rug', cat: 'Fashion', from: 'Archive', slug: '' },
+  { src: 'pdf/p10-01.jpg', alt: 'Black ball gown spinning on a peach backdrop', cat: 'Fashion', from: 'Archive', slug: '' },
+  { src: 'pdf/p04-07.jpg', alt: 'Woman in a white dress embroidered with horseshoes and a tan hat', cat: 'Fashion', from: 'Archive', slug: '' },
+  { src: 'pdf/p04-08.jpg', alt: 'Man in white linen seated on a rug holding a straw hat', cat: 'Menswear', from: 'Archive', slug: '' },
+  { src: 'pdf/p10-06.jpg', alt: 'Hand sketching a dress illustration in pencil', cat: 'Concepts', from: 'Archive', slug: '' },
+  { src: 'photos/dsc03974.jpg', alt: 'Black and white portrait of a man in a poncho with arms spread in a field', cat: 'Menswear', from: 'Archive', slug: '' },
+];
+for (const e of extras) if (!seen.has(e.src)) { seen.add(e.src); tiles.push(e); }
+const cats = ['All', ...Array.from(new Set(tiles.map((t) => t.cat)))];
+---
+<Base title="Archive · Tanishq Sood" description="Every frame in the archive: menswear, fashion, live, interiors, street, travel and still life." page="archive" exposure="ISO 400 | f/5.6 | 1/125">
+  <section class="arc wrap" data-exposure="ISO 400 | f/5.6 | 1/125">
+    <header class="arc__head">
+      <h1 class="display arc__title">Archive</h1>
+      <p class="body-copy">{tiles.length} frames across menswear, fashion, live, interiors, street, travel and still life. Open any frame under the loupe.</p>
+    </header>
+    <div class="arc__filters mono" role="toolbar" aria-label="Filter the archive">
+      {cats.map((c, i) => <button type="button" data-cat={c} aria-pressed={i === 0 ? 'true' : 'false'}>{c}<sup>{c === 'All' ? tiles.length : tiles.filter((t) => t.cat === c).length}</sup></button>)}
+    </div>
+    <ul class="arc__grid">
+      {tiles.map((t, i) => (
+        <li class="arc__tile" data-cat={t.cat}>
+          <button type="button" class="arc__open" data-index={i} data-af="Loupe" aria-label={`Open: ${t.alt}`}>
+            <Photo src={t.src} alt={t.alt} develop={i < 8 ? 'focus' : 'negative'} sizes="(max-width: 600px) 50vw, (max-width: 1100px) 33vw, 25vw" />
+          </button>
+          <p class="mono dim arc__cap"><span>{String(i + 1).padStart(3, '0')}</span><span>{t.cat}</span></p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <dialog class="loupe" aria-label="Photo viewer">
+    <figure class="loupe__fig">
+      <img class="loupe__img" alt="" />
+      <figcaption class="loupe__cap mono"><span data-cap-n></span><span data-cap-t class="dim"></span><a data-cap-link class="accent link-line" href="/"></a></figcaption>
+    </figure>
+    <button type="button" class="loupe__btn loupe__prev mono" aria-label="Previous photo">Prev</button>
+    <button type="button" class="loupe__btn loupe__next mono" aria-label="Next photo">Next</button>
+    <button type="button" class="loupe__btn loupe__close mono" aria-label="Close viewer">Close</button>
+  </dialog>
+  <script type="application/json" id="arc-data" set:html={JSON.stringify(tiles.map((t) => ({ alt: t.alt, cat: t.cat, from: t.from, slug: t.slug })))} />
+</Base>
+
+<style>
+  .arc { padding-top: calc(var(--nav-h) + 10vh); padding-bottom: 8rem; }
+  .arc__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); align-items: end; }
+  .arc__title { grid-column: 1 / 9; font-size: var(--fs-mega); font-stretch: 100%; }
+  .arc__head p { grid-column: 9 / -1; }
+  .arc__filters { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin: 3rem 0 2.4rem; position: sticky; top: var(--nav-h); z-index: 5; padding: 0.8rem 0; background: linear-gradient(var(--ink) 70%, transparent); }
+  .arc__filters button { padding: 0.5rem 0; color: var(--fg-faint); transition: color 0.3s; }
+  .arc__filters button sup { color: var(--tungsten); margin-left: 0.2rem; font-size: 0.55rem; }
+  .arc__filters button[aria-pressed='true'] { color: var(--fg); }
+  .arc__grid { columns: 4 260px; column-gap: clamp(0.8rem, 1.4vw, 1.2rem); }
+  .arc__tile { break-inside: avoid; margin-bottom: clamp(0.8rem, 1.4vw, 1.2rem); }
+  .arc__tile.is-out { display: none; }
+  .arc__open { display: block; width: 100%; }
+  .arc__open :global(img) { transition: transform 1s var(--ease-expo), filter 0.5s; }
+  .arc__open:hover :global(img) { transform: scale(1.03); }
+  .arc__grid:has(.arc__open:hover) .arc__open:not(:hover) :global(img) { filter: brightness(0.6); }
+  .arc__cap { display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.6rem; }
+
+  .loupe { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(8, 7, 6, 0.96); color: var(--paper); }
+  .loupe::backdrop { background: transparent; }
+  .loupe__fig { position: absolute; inset: calc(var(--nav-h) + 1rem) var(--gutter) 4.5rem; display: grid; place-items: center; }
+  .loupe__img { max-width: 100%; max-height: calc(100dvh - var(--nav-h) - 7rem); object-fit: contain; box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+  .loupe__cap { position: fixed; left: var(--gutter); right: var(--gutter); bottom: 1.6rem; display: flex; gap: 1.6rem; flex-wrap: wrap; }
+  .loupe__btn { position: fixed; padding: 1rem; min-width: 44px; min-height: 44px; color: var(--paper-dim); }
+  .loupe__btn:hover { color: var(--paper); }
+  .loupe__prev { left: calc(var(--gutter) - 1rem); top: 50%; transform: translateY(-50%); }
+  .loupe__next { right: calc(var(--gutter) - 1rem); top: 50%; transform: translateY(-50%); }
+  .loupe__close { right: calc(var(--gutter) - 1rem); top: 1rem; }
+  @media (max-width: 860px) {
+    .arc__title, .arc__head p { grid-column: 1 / -1; }
+  }
+</style>
+
+<script>
+  import { gsap, Flip, lenis, reduced, ready, ScrollTrigger } from '../scripts/core';
+
+  type T = { alt: string; cat: string; from: string; slug: string };
+  const data = JSON.parse(document.getElementById('arc-data')!.textContent || '[]') as T[];
+  const tiles = [...document.querySelectorAll<HTMLElement>('.arc__tile')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.arc__filters button')];
+
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const cat = b.dataset.cat!;
+    const state = Flip.getState(tiles);
+    tiles.forEach((t) => t.classList.toggle('is-out', cat !== 'All' && t.dataset.cat !== cat));
+    if (!reduced) {
+      Flip.from(state, {
+        duration: 0.9, ease: 'expo', absolute: true, scale: true,
+        onEnter: (els) => gsap.fromTo(els, { opacity: 0, filter: 'blur(10px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.8, clearProps: 'filter' }),
+        onLeave: (els) => gsap.to(els, { opacity: 0, duration: 0.4 }),
+        onComplete: () => ScrollTrigger.refresh(),
+      });
+    }
+  }));
+
+  // darkroom loupe (native <dialog>: focus trap + Esc for free)
+  const dlg = document.querySelector<HTMLDialogElement>('.loupe')!;
+  const big = dlg.querySelector<HTMLImageElement>('.loupe__img')!;
+  const capN = dlg.querySelector<HTMLElement>('[data-cap-n]')!;
+  const capT = dlg.querySelector<HTMLElement>('[data-cap-t]')!;
+  const capLink = dlg.querySelector<HTMLAnchorElement>('[data-cap-link]')!;
+  let idx = 0;
+  const visible = () => tiles.filter((t) => !t.classList.contains('is-out'));
+
+  function show(i: number, dir = 0) {
+    const list = visible();
+    const tile = list[(i + list.length) % list.length];
+    idx = list.indexOf(tile);
+    const n = Number(tile.querySelector<HTMLElement>('.arc__open')!.dataset.index);
+    const src = tile.querySelector('img')!.currentSrc;
+    const d = data[n];
+    big.alt = d.alt;
+    capN.textContent = `${String(n + 1).padStart(3, '0')} · ${d.cat}`;
+    capT.textContent = d.alt;
+    capLink.hidden = !d.slug;
+    if (d.slug) { capLink.href = `/work/${d.slug}`; capLink.textContent = `From ${d.from}`; }
+    if (reduced) { big.src = src; return; }
+    gsap.timeline()
+      .to(big, { opacity: 0, x: dir * -40, duration: dir ? 0.2 : 0, ease: 'power2.in' })
+      .add(() => { big.src = src; })
+      .fromTo(big, { opacity: 0, x: dir * 40, filter: 'brightness(2) blur(8px)' }, { opacity: 1, x: 0, filter: 'brightness(1) blur(0px)', duration: 0.8, clearProps: 'filter' });
+  }
+
+  tiles.forEach((t) => t.querySelector('.arc__open')!.addEventListener('click', () => {
+    dlg.showModal();
+    lenis?.stop();
+    show(visible().indexOf(t));
+  }));
+  dlg.querySelector('.loupe__prev')!.addEventListener('click', () => show(idx - 1, -1));
+  dlg.querySelector('.loupe__next')!.addEventListener('click', () => show(idx + 1, 1));
+  dlg.querySelector('.loupe__close')!.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('close', () => lenis?.start());
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') show(idx + 1, 1);
+    if (e.key === 'ArrowLeft') show(idx - 1, -1);
+  });
+  let sx = 0;
+  dlg.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  dlg.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  });
+
+  ready.then(() => {
+    if (reduced) return;
+    gsap.from('.arc__title', { yPercent: 40, opacity: 0, filter: 'blur(16px)', duration: 1.6, clearProps: 'filter' });
+  });
+</script>

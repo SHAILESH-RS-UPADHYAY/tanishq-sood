@@ -1,0 +1,121 @@
+---
+import '../styles/global.css';
+import Loader from '../components/Loader.astro';
+import { profile } from '../data/site';
+// Same files the @fontsource CSS references, preloaded so text never reflows on font swap.
+import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import monoFont from '@fontsource-variable/martian-mono/files/martian-mono-latin-wdth-normal.woff2?url';
+import serifFont from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-italic.woff2?url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  exposure?: string;
+  page?: 'home' | 'work' | 'archive' | 'other';
+  ogImage?: string;
+}
+const {
+  title = `${profile.name} · Creative Director, Photographer, Content Strategist`,
+  description = 'Tanishq Sood is a Chandigarh-based creative director, photographer and content strategist. Built on instinct. Informed by data.',
+  exposure = 'ISO 100 | f/2.8 | 1/125',
+  page = 'other',
+  ogImage = '/tex/hero-wide.jpg',
+} = Astro.props;
+const [iso, ap, sh] = exposure.split('|').map((s) => s.trim());
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b0a09" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={archivoFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      // Decide the entrance before first paint: shutter (internal nav), full loader (first visit), or quick flash.
+      (function () {
+        var s = sessionStorage, h = document.documentElement;
+        try {
+          if (s.getItem('ts-enlarge') === '1') h.classList.add('enlarge-in');
+          else if (s.getItem('ts-shutter') === '1') h.classList.add('shutter-closed');
+          else if (!s.getItem('ts-visited')) h.classList.add('first-visit');
+          else h.classList.add('quick-visit');
+        } catch (e) {}
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('reduced');
+      })();
+    </script>
+  </head>
+  <body data-page={page}>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="nav">
+      <a class="nav__mark" href="/" data-shutter-label="Home">Tanishq Sood</a>
+      <div class="nav__meter mono" aria-hidden="true"><span>{iso}</span><span>{ap}</span><span>{sh}</span></div>
+      <nav class="nav__links mono" aria-label="Primary">
+        <a href="/#work" aria-current={page === 'work' ? 'page' : undefined}>Work</a>
+        <a href="/archive" aria-current={page === 'archive' ? 'page' : undefined}>Archive</a>
+        <a href="/#contact">Contact</a>
+        <button type="button" data-sound aria-pressed="false"><span data-sound-label>Sound off</span></button>
+        <button type="button" class="nav__menu-btn" aria-expanded="false" aria-controls="sheet">Menu</button>
+      </nav>
+    </header>
+
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Menu">
+      <button type="button" class="sheet__close mono">Close</button>
+      <a class="display" href="/">Home</a>
+      <a class="display" href="/#work">Work</a>
+      <a class="display" href="/archive">Archive</a>
+      <a class="display" href="/#contact">Contact</a>
+    </div>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="foot wrap mono">
+      <span>© {year} {profile.name}</span>
+      <span class="dim">Built on instinct. Informed by data.</span>
+      <a href="#main" data-top class="link-line">Back to top</a>
+    </footer>
+
+    <Loader />
+    <div class="af" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><span class="af__label"></span></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="strobe" aria-hidden="true"></div>
+    <div class="shutter" aria-hidden="true">
+      <div class="shutter__curtain"></div>
+      <p class="shutter__read mono"><span>1/250 · f/8 · Advancing film</span> <span data-read-label class="accent"></span></p>
+    </div>
+
+    <script>
+      import '../scripts/core';
+      import '../scripts/chrome';
+      import '../scripts/reveals';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .foot {
+    display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding-top: 2.2rem; padding-bottom: 2.2rem;
+    border-top: 1px solid var(--line);
+    color: var(--paper-dim);
+  }
+  .sweep-band {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 241, 222, 0.55), transparent);
+    mix-blend-mode: screen;
+  }
+  .rack-line { padding-bottom: 0.06em; }
+</style>

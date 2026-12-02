@@ -1,0 +1,305 @@
+---
+import Photo from './Photo.astro';
+import { projects, disciplineLabels, type Discipline } from '../data/projects';
+
+const order: (Discipline | 'all')[] = ['all', 'photography', 'direction', 'strategy', 'film', 'ai', 'design'];
+const count = (d: Discipline | 'all') => (d === 'all' ? projects.length : projects.filter((p) => p.disciplines.includes(d)).length);
+const scale = ['∞', '10', '5', '3', '2', '1.5', '1', '0.7'];
+---
+<section id="work" class="work section" data-exposure="ISO 400 | f/8 | 1/250" aria-labelledby="work-title">
+  <div class="wrap">
+    <header class="work__head">
+      <h2 id="work-title" class="display work__title" data-reveal="rack">Contact sheet</h2>
+      <p class="body-copy work__intro">Eleven selects across campaigns, fashion, AI and the street. Turn the focus ring to pull one discipline sharp.</p>
+    </header>
+
+    <div class="ring" role="radiogroup" aria-label="Focus on a discipline">
+      <div class="ring__window">
+        <div class="ring__track">
+          {order.map((d, i) => (
+            <>
+              <button type="button" class="ring__label" role="radio" aria-checked={d === 'all' ? 'true' : 'false'} data-filter={d} tabindex={d === 'all' ? 0 : -1}>
+                <span>{d === 'all' ? 'All frames' : disciplineLabels[d]}</span><sup class="mono">{count(d)}</sup>
+              </button>
+              {i < order.length - 1 && (
+                <span class="ring__scale mono" aria-hidden="true">
+                  {scale.slice(i % 3, (i % 3) + 4).map((s) => <i>{s}</i>)}
+                </span>
+              )}
+            </>
+          ))}
+        </div>
+      </div>
+      <span class="ring__index" aria-hidden="true"></span>
+      <span class="ring__hint mono dim" aria-hidden="true">Drag the ring</span>
+    </div>
+
+    <ol class="sheet-grid" data-rs>
+      {projects.map((p) => (
+        <li class="cell-wrap" data-disc={p.disciplines.join(' ')}>
+          <a href={`/work/${p.slug}`} class="cell" data-af="Open" data-no-shutter data-shutter-label={p.title}>
+            <span class="cell__edge mono" aria-hidden="true"><i>TS 400</i><i>▸ {p.frame}</i><i>{p.frame}A</i></span>
+            <span class:list={['cell__img', { 'cell__img--story': p.slug === 're-made2love' }]}>
+              {p.grade === 'type' ? (
+                <span class="cell__type"><span class="serif">India doesn’t run.</span><span class="display">India grinds.</span></span>
+              ) : (
+                <Photo src={p.cover.src} alt={p.cover.alt} ratio="4 / 5" develop={false} sizes="(max-width: 600px) 50vw, (max-width: 1100px) 33vw, 25vw" />
+              )}
+            </span>
+            <svg class="cell__loupe" viewBox="0 0 100 125" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M52,4 C80,3 97,18 96,52 C95,92 82,121 48,121 C16,121 3,96 4,58 C5,22 22,6 56,7 C62,7 66,8 69,10" />
+            </svg>
+            <span class="cell__meta">
+              <span class="cell__title">{p.title}</span>
+              <span class="mono dim">{p.years}</span>
+            </span>
+            <span class="cell__kind mono dim">{p.disciplines.map((d) => disciplineLabels[d]).join(' · ')}</span>
+          </a>
+        </li>
+      ))}
+      <li class="cell-wrap cell-wrap--archive" data-disc="photography">
+        <a href="/archive" class="cell cell--archive" data-af="Open" data-shutter-label="Archive">
+          <span class="cell__edge mono" aria-hidden="true"><i>TS 400</i><i>▸ 12</i><i>12A</i></span>
+          <span class="cell__img cell__archive">
+            <span class="display">Archive</span>
+            <span class="mono dim">Every frame, under the loupe</span>
+          </span>
+          <span class="cell__meta"><span class="cell__title">The archive</span><span class="mono dim">2020 – now</span></span>
+        </a>
+      </li>
+    </ol>
+    <p class="work__empty mono dim" hidden>Nothing at this focal length. Turn the ring.</p>
+  </div>
+</section>
+
+<style>
+  .work__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); align-items: end; }
+  .work__title { grid-column: 1 / 9; font-size: var(--fs-xxl); }
+  .work__intro { grid-column: 9 / -1; }
+
+  /* focus ring */
+  .ring { position: relative; margin: clamp(3rem, 7vw, 6rem) 0 clamp(2.4rem, 5vw, 4rem); }
+  .ring__window {
+    position: relative; overflow: hidden; height: 92px; border-radius: 10px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.1) 0 1px, rgba(0,0,0,0.35) 1px 2px, transparent 2px 7px),
+      linear-gradient(180deg, #2c2824 0%, #14110f 38%, #060505 62%, #24201c 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.7);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.06), inset 0 -12px 24px rgba(0,0,0,0.65), 0 24px 60px rgba(0,0,0,0.45);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+    touch-action: pan-y;
+  }
+  .ring__track { position: absolute; left: 0; top: 0; height: 100%; display: flex; align-items: center; gap: 0; white-space: nowrap; padding: 0 50%; }
+  .ring__label {
+    display: inline-flex; align-items: flex-start; gap: 0.3rem; padding: 0 1.6rem; height: 100%; align-items: center;
+    font-family: var(--f-display); font-weight: 700; font-stretch: 125%; text-transform: uppercase;
+    font-size: clamp(0.95rem, 1.5vw, 1.25rem); letter-spacing: 0.04em; color: rgba(239, 232, 220, 0.5);
+    text-shadow: 0 -1px 0 rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.06);
+    transition: color 0.4s var(--ease-expo);
+  }
+  .ring__label sup { font-size: 0.6rem; color: var(--tungsten); opacity: 0.8; transform: translateY(-0.5em); }
+  .ring__label[aria-checked='true'] { color: var(--paper); }
+  .ring__scale { display: inline-flex; gap: 1.4rem; padding: 0 0.6rem; color: rgba(242, 182, 109, 0.55); font-size: 0.62rem; }
+  .ring__scale i { font-style: normal; position: relative; }
+  .ring__scale i::before { content: ''; position: absolute; left: 50%; bottom: 130%; width: 1px; height: 10px; background: currentColor; }
+  .ring__index {
+    position: absolute; left: 50%; top: -14px; width: 0; height: 0; transform: translateX(-50%);
+    border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 10px solid var(--safelight);
+    filter: drop-shadow(0 0 6px rgba(217, 38, 46, 0.6));
+  }
+  .ring__hint { position: absolute; right: 0; top: calc(100% + 0.7rem); }
+
+  /* contact sheet: vertical 35mm strips */
+  .sheet-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.8rem, 1.6vw, 1.4rem);
+    transform-origin: 50% 0;
+  }
+  .cell-wrap.is-out { display: none; }
+  .cell {
+    position: relative; display: grid; gap: 0.7rem; padding: 2.1rem 1.25rem 1.1rem;
+    background-color: #110f0d;
+    background-image:
+      radial-gradient(2.6px 3.8px at 50% 50%, rgba(239, 232, 220, 0.2) 92%, transparent 100%),
+      radial-gradient(2.6px 3.8px at 50% 50%, rgba(239, 232, 220, 0.2) 92%, transparent 100%);
+    background-size: 10px 15px, 10px 15px;
+    background-repeat: repeat-y;
+    background-position: 0.3rem 0, calc(100% - 0.3rem) 0;
+  }
+  .cell__img--story :global(.photo) { transform: scale(2.15); transform-origin: 7% 4%; }
+  .cell__edge {
+    position: absolute; left: 1.25rem; right: 1.25rem; top: 0.6rem;
+    display: flex; justify-content: space-between; color: rgba(242, 182, 109, 0.72); font-size: 0.58rem;
+  }
+  .cell__edge i { font-style: normal; }
+  .cell__img { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 5; background: var(--ink-3); }
+  .cell__img :global(.photo) { height: 100%; }
+  .cell__img :global(img) { transition: transform 1.2s var(--ease-expo), filter 0.6s var(--ease-expo); }
+  .cell:hover .cell__img :global(img) { transform: scale(1.04); filter: brightness(1.12) contrast(1.04); }
+  .sheet-grid:has(.cell:hover) .cell:not(:hover) .cell__img { filter: brightness(0.55) saturate(0.7); transition: filter 0.6s var(--ease-expo); }
+  .cell__img { transition: filter 0.6s var(--ease-expo); }
+
+  .cell__loupe {
+    position: absolute; left: 0.4rem; right: 0.4rem; top: 1.3rem; height: calc(100% - 4.6rem); width: calc(100% - 0.8rem);
+    overflow: visible; pointer-events: none;
+  }
+  .cell__loupe path { fill: none; stroke: var(--safelight); stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: 0.95; }
+  .cell__meta { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; }
+  .cell__title { font-weight: 600; font-stretch: 112%; font-size: 1.02rem; letter-spacing: -0.01em; }
+  .cell__kind { font-size: 0.58rem; }
+
+  .cell__type, .cell__archive {
+    position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 0.4rem; padding: 1rem;
+    background: radial-gradient(circle at 50% 40%, #2a1210, #0d0807 70%);
+  }
+  .cell__type .serif { font-size: clamp(1.1rem, 1.8vw, 1.6rem); color: var(--paper-dim); }
+  .cell__type .display { font-size: clamp(1.6rem, 2.8vw, 2.6rem); color: var(--safelight); }
+  .cell__archive { background: repeating-linear-gradient(0deg, rgba(239,232,220,0.04) 0 1px, transparent 1px 8px), var(--ink-2); }
+  .cell__archive .display { font-size: clamp(1.8rem, 3vw, 3rem); }
+
+  @media (max-width: 1100px) { .sheet-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 860px) {
+    .work__title, .work__intro { grid-column: 1 / -1; }
+    .sheet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cell { padding: 1.9rem 1rem 0.9rem; }
+    .cell__meta { flex-direction: column; align-items: flex-start; gap: 0.15rem; }
+    .ring__window { height: 74px; }
+  }
+</style>
+
+<script>
+  import { gsap, Flip, Draggable, ready, reduced, sfx } from '../scripts/core';
+
+  const sec = document.querySelector<HTMLElement>('.work');
+  if (sec) initWork(sec);
+
+  function initWork(sec: HTMLElement) {
+    const win = sec.querySelector<HTMLElement>('.ring__window')!;
+    const track = sec.querySelector<HTMLElement>('.ring__track')!;
+    const labels = [...sec.querySelectorAll<HTMLButtonElement>('.ring__label')];
+    const cells = [...sec.querySelectorAll<HTMLElement>('.cell-wrap')];
+    const grid = sec.querySelector<HTMLElement>('.sheet-grid')!;
+    const empty = sec.querySelector<HTMLElement>('.work__empty')!;
+    let active = 0;
+
+    const offsetFor = (i: number) => {
+      const l = labels[i];
+      return win.clientWidth / 2 - (l.offsetLeft + l.offsetWidth / 2);
+    };
+    const nearest = (x: number) => {
+      let best = 0, dist = Infinity;
+      labels.forEach((_, i) => { const d = Math.abs(offsetFor(i) - x); if (d < dist) { dist = d; best = i; } });
+      return best;
+    };
+
+    gsap.set(track, { x: offsetFor(0) });
+
+    function select(i: number, animate = true) {
+      i = gsap.utils.clamp(0, labels.length - 1, i);
+      labels.forEach((l, k) => { l.setAttribute('aria-checked', String(k === i)); l.tabIndex = k === i ? 0 : -1; });
+      if (animate) gsap.to(track, { x: offsetFor(i), duration: 0.9, ease: 'expo' });
+      if (i !== active) { active = i; filter(labels[i].dataset.filter!); }
+    }
+
+    function filter(key: string) {
+      const state = Flip.getState(cells);
+      let shown = 0;
+      cells.forEach((c) => {
+        const on = key === 'all' || c.dataset.disc!.split(' ').includes(key);
+        c.classList.toggle('is-out', !on);
+        if (on) shown++;
+      });
+      empty.hidden = shown > 0;
+      if (reduced) return;
+      Flip.from(state, {
+        duration: 0.95, ease: 'expo', absolute: true, scale: true, nested: true,
+        onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.92, filter: 'blur(10px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.9, clearProps: 'filter' }),
+        onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.92, filter: 'blur(10px)', duration: 0.5 }),
+      });
+      // the whole sheet racks through focus as the ring turns
+      gsap.fromTo(grid, { filter: 'blur(5px)' }, { filter: 'blur(0px)', duration: 0.8, clearProps: 'filter' });
+    }
+
+    let lastDetent = 0;
+    Draggable.create(track, {
+      type: 'x',
+      inertia: true,
+      bounds: { minX: offsetFor(labels.length - 1) - 40, maxX: offsetFor(0) + 40 },
+      edgeResistance: 0.8,
+      snap: (x: number) => offsetFor(nearest(x)),
+      onDrag() { detent(this.x); },
+      onThrowUpdate() { detent(this.x); },
+      onThrowComplete() { select(nearest(this.x), false); },
+      onDragEnd() { if (!this.tween) select(nearest(this.x), false); },
+    });
+    function detent(x: number) {
+      const n = nearest(x);
+      if (n !== lastDetent) { lastDetent = n; sfx.tick(); }
+    }
+
+    labels.forEach((l, i) => l.addEventListener('click', () => select(i)));
+    sec.querySelector('.ring')!.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      if (k === 'ArrowRight' || k === 'ArrowLeft') {
+        e.preventDefault();
+        select(active + (k === 'ArrowRight' ? 1 : -1));
+        labels[active].focus();
+      }
+    });
+    addEventListener('resize', () => gsap.set(track, { x: offsetFor(active) }));
+
+    // grease-pencil select: the loupe is drawn by hand on hover
+    sec.querySelectorAll<HTMLElement>('.cell').forEach((cell) => {
+      const path = cell.querySelector<SVGPathElement>('.cell__loupe path');
+      if (!path) return;
+      gsap.set(path, { drawSVG: '0%' });
+      cell.addEventListener('pointerenter', () => gsap.to(path, { drawSVG: '100%', duration: 0.7, ease: 'power2.out' }));
+      cell.addEventListener('pointerleave', () => gsap.to(path, { drawSVG: '0%', duration: 0.45, ease: 'power2.in' }));
+      cell.addEventListener('focus', () => gsap.to(path, { drawSVG: '100%', duration: 0.7 }));
+      cell.addEventListener('blur', () => gsap.to(path, { drawSVG: '0%', duration: 0.4 }));
+    });
+
+    // enlarger: the chosen frame is projected up to full size, then developed on the next page
+    sec.querySelectorAll<HTMLAnchorElement>('a.cell[data-no-shutter]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        enlarge(a);
+      });
+    });
+
+    function enlarge(a: HTMLAnchorElement) {
+      const media = a.querySelector<HTMLElement>('.cell__img')!;
+      const r = media.getBoundingClientRect();
+      const ghost = media.cloneNode(true) as HTMLElement;
+      Object.assign(ghost.style, {
+        position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`,
+        zIndex: '155', margin: '0', aspectRatio: 'auto',
+      });
+      const lamp = document.createElement('div');
+      Object.assign(lamp.style, {
+        position: 'fixed', inset: '0', zIndex: '156', pointerEvents: 'none', opacity: '0',
+        background: 'radial-gradient(circle at 50% 50%, rgba(255,250,240,1) 0%, rgba(255,240,215,0.92) 38%, rgba(242,182,109,0.65) 100%)',
+      });
+      document.body.append(ghost, lamp);
+      try { sessionStorage.setItem('ts-enlarge', '1'); } catch {}
+      sfx.shutter();
+      const go = () => { location.href = a.href; };
+      if (reduced) return go();
+      gsap.timeline({ onComplete: go })
+        .to(ghost, { left: 0, top: 0, width: innerWidth, height: innerHeight, duration: 0.85, ease: 'shutter' })
+        .to(ghost, { filter: 'brightness(2.4) contrast(0.7)', duration: 0.5, ease: 'power2.in' }, 0.35)
+        .to(lamp, { opacity: 1, duration: 0.45, ease: 'power2.in' }, 0.55);
+    }
+
+    ready.then(() => {
+      if (reduced) return;
+      gsap.from(sec.querySelectorAll('.cell-wrap'), {
+        opacity: 0, y: 40, filter: 'blur(12px)', stagger: { each: 0.07, from: 'start' }, duration: 1.4, clearProps: 'filter',
+        scrollTrigger: { trigger: grid, start: 'top 85%', once: true },
+      });
+      gsap.from(track, { x: '-=180', duration: 2, ease: 'expo', scrollTrigger: { trigger: win, start: 'top 85%', once: true } });
+    });
+  }
+</script>

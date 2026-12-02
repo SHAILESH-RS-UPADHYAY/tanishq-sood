@@ -1,0 +1,153 @@
+---
+import { numbers, brands, recognition } from '../data/site';
+
+const SEG: Record<string, string> = {
+  '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc',
+  '5': 'afgcd', '6': 'afgecd', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg',
+};
+const POLY: Record<string, string> = {
+  a: '6,2 34,2 29,8 11,8', b: '35,4 35,33 31,30 30,9', c: '35,37 35,66 30,61 31,40',
+  d: '6,68 34,68 29,62 11,62', e: '5,37 5,66 10,61 9,40', f: '5,4 5,33 9,30 10,9',
+  g: '7,35 12,31 28,31 33,35 28,39 12,39',
+};
+const digits = (n: number) => String(n).split('');
+const strip = [...brands, ...brands];
+---
+<section class="proof on-paper" aria-label="Numbers, brands and recognition">
+  <div class="wrap proof__numbers" data-exposure="ISO 100 | f/16 | 1/500">
+    <h2 class="sr-only">In numbers</h2>
+    <div class="lcd" role="list">
+      {numbers.map((n) => (
+        <div class="lcd__cell" role="listitem" data-value={n.value}>
+          <span class="sr-only">{n.value}{n.suffix} {n.label}</span>
+          <span class="lcd__digits" aria-hidden="true">
+            {digits(n.value).map(() => (
+              <svg class="seg" viewBox="0 0 40 70">
+                {Object.entries(POLY).map(([k, p]) => <polygon data-s={k} points={p} />)}
+              </svg>
+            ))}
+            <span class="lcd__suffix">{n.suffix}</span>
+          </span>
+          <span class="lcd__label mono" aria-hidden="true">{n.label}</span>
+        </div>
+      ))}
+    </div>
+    <script type="application/json" id="seg-map" set:html={JSON.stringify(SEG)} />
+  </div>
+
+  <div class="film" aria-label="Brands Tanishq has worked with" data-exposure="ISO 400 | f/8 | 1/250">
+    <div class="film__track">
+      {strip.map((b, i) => (
+        <span class="film__item" aria-hidden={i >= brands.length ? 'true' : undefined}>
+          <i class="mono">▸ {String((i % brands.length) + 21).padStart(2, '0')}{i % 2 ? 'A' : ''}</i>{b}
+        </span>
+      ))}
+    </div>
+  </div>
+
+  <div class="wrap proof__rec" data-exposure="ISO 100 | f/8 | 1/125">
+    <h2 class="display proof__rec-title" data-reveal="rack">Credits</h2>
+    <ul class="rec">
+      {recognition.map((r) => (
+        <li><strong>{r.what}</strong><span>{r.note}</span></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .proof { padding: clamp(5rem, 11vw, 10rem) 0 clamp(4rem, 9vw, 8rem); }
+
+  /* camera top LCD */
+  .lcd {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: linear-gradient(180deg, #c3c8b8, #aeb4a3);
+    border-radius: 14px; padding: clamp(1.2rem, 2.6vw, 2.2rem);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.35), inset 0 -1px 0 rgba(255,255,255,0.4), 0 0 0 10px #1a1816, 0 0 0 11px #3a3631, 0 24px 60px rgba(11,10,9,0.35);
+    color: #141512;
+  }
+  .lcd__cell { display: grid; gap: 0.6rem; padding: 0 clamp(0.6rem, 1.6vw, 1.6rem); border-left: 1px solid rgba(20, 21, 18, 0.18); }
+  .lcd__cell:first-child { border-left: 0; }
+  .lcd__digits { display: flex; align-items: flex-end; gap: 0.35rem; height: clamp(3.4rem, 7vw, 6.4rem); }
+  .seg { height: 100%; width: auto; transform: skewX(-6deg); }
+  .seg polygon { fill: rgba(20, 21, 18, 0.07); transition: fill 0.08s; }
+  .seg polygon.on { fill: #141512; }
+  .lcd__suffix { font-family: var(--f-mono); font-size: clamp(1.2rem, 2.4vw, 2.2rem); line-height: 1; padding-bottom: 0.3rem; }
+  .lcd__label { font-size: 0.62rem; color: rgba(20, 21, 18, 0.72); max-width: 18ch; }
+
+  /* film edge-print */
+  .film {
+    margin: clamp(5rem, 10vw, 9rem) 0; background: #0d0b0a; color: var(--tungsten); overflow: hidden;
+    padding: 1.7rem 0; position: relative;
+  }
+  .film::before, .film::after {
+    content: ''; position: absolute; left: 0; right: 0; height: 9px;
+    background: radial-gradient(circle, var(--paper) 0 2.6px, transparent 3px) 0 0 / 18px 9px repeat-x;
+    opacity: 0.9;
+  }
+  .film::before { top: 0.45rem; }
+  .film::after { bottom: 0.45rem; }
+  .film__track { display: flex; width: max-content; will-change: transform; }
+  .film__item {
+    display: inline-flex; align-items: baseline; gap: 1.2rem; padding-right: 3.4rem; white-space: nowrap;
+    font-weight: 700; font-stretch: 125%; text-transform: uppercase; letter-spacing: 0.04em;
+    font-size: clamp(1.4rem, 3vw, 2.8rem);
+  }
+  .film__item i { font-style: normal; font-size: 0.7rem; opacity: 0.75; }
+
+  /* credits */
+  .proof__rec { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
+  .proof__rec-title { grid-column: 1 / 6; font-size: var(--fs-xl); }
+  .rec { grid-column: 6 / -1; border-top: 1px solid var(--rule); }
+  .rec li { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--gutter); padding: 1.3rem 0; border-bottom: 1px solid var(--rule); }
+  .rec strong { font-weight: 650; font-stretch: 112%; }
+  .rec span { color: var(--fg-dim); }
+
+  @media (max-width: 860px) {
+    .lcd { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.6rem; }
+    .lcd__cell:nth-child(3) { border-left: 0; }
+    .proof__rec-title, .rec { grid-column: 1 / -1; }
+    .rec li { grid-template-columns: 1fr; gap: 0.3rem; }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, ready, reduced, lenis } from '../scripts/core';
+
+  const sec = document.querySelector<HTMLElement>('.proof');
+  if (sec) ready.then(() => init(sec));
+
+  function init(sec: HTMLElement) {
+    const map = JSON.parse(document.getElementById('seg-map')!.textContent || '{}') as Record<string, string>;
+    const setDigit = (svg: SVGSVGElement, d: string) =>
+      svg.querySelectorAll('polygon').forEach((p) => p.classList.toggle('on', (map[d] || '').includes(p.dataset.s!)));
+
+    sec.querySelectorAll<HTMLElement>('.lcd__cell').forEach((cell) => {
+      const value = Number(cell.dataset.value);
+      const svgs = [...cell.querySelectorAll<SVGSVGElement>('svg.seg')];
+      const render = (v: number) => {
+        const s = String(Math.round(v)).padStart(svgs.length, '0');
+        svgs.forEach((svg, i) => setDigit(svg, s[i]));
+      };
+      if (reduced) { render(value); return; }
+      render(0);
+      const o = { v: 0 };
+      ScrollTrigger.create({
+        trigger: cell, start: 'top 85%', once: true,
+        onEnter: () => gsap.to(o, { v: value, duration: 1.8, ease: 'power3.out', onUpdate: () => render(o.v) }),
+      });
+    });
+
+    // film edge-print drifts; scroll velocity winds it faster
+    const track = sec.querySelector<HTMLElement>('.film__track');
+    if (track && !reduced) {
+      const loop = gsap.to(track, { xPercent: -50, duration: 38, ease: 'none', repeat: -1 });
+      if (lenis) {
+        lenis.on('scroll', ({ velocity }: { velocity: number }) => {
+          gsap.to(loop, { timeScale: 1 + Math.min(6, Math.abs(velocity) * 0.18) * Math.sign(velocity || 1), duration: 0.3, overwrite: true });
+          gsap.to(loop, { timeScale: 1, duration: 1.2, delay: 0.3, overwrite: false });
+        });
+      }
+    }
+  }
+</script>

@@ -1,0 +1,339 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import { projects, nextOf, disciplineLabels, type Project, type Chapter } from '../../data/projects';
+import { img } from '../../lib/img';
+import { getImage } from 'astro:assets';
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
+}
+interface Props { project: Project }
+const { project: p } = Astro.props;
+const next = nextOf(p.slug);
+const light = p.grade === 'daylight' || p.grade === 'clean' || p.grade === 'type';
+const og = await getImage({ src: img(p.cover.src), width: 1200, format: 'jpg' });
+const developFor = (c: Chapter, i: number) =>
+  c.layout === 'feature' ? (i === 0 ? 'enlarge' : 'negative') : c.layout === 'pair' ? 'sweep' : c.layout === 'grid' ? 'focus' : c.layout === 'stack' ? 'sweep' : false;
+---
+<Base
+  title={`${p.title} · Tanishq Sood`}
+  description={p.summary}
+  exposure={p.exposure}
+  page="work"
+  ogImage={og.src}
+>
+  <article class:list={['case', `grade-${p.grade}`, { 'on-paper': light }]}>
+    <section class="case-hero" data-exposure={p.exposure}>
+      <div class="case-hero__amb" aria-hidden="true"></div>
+      {p.grade === 'type' ? (
+        <div class="case-hero__type" aria-hidden="true">
+          <span class="serif">India doesn’t run.</span>
+          <span class="display">India grinds.</span>
+        </div>
+      ) : (
+        <div class="case-hero__media" data-rs>
+          <Photo src={p.cover.src} alt={p.cover.alt} eager develop={false} ratio="auto" sizes="(max-width: 860px) 100vw, 58vw" class="case-hero__photo" />
+        </div>
+      )}
+      <div class="case-hero__copy">
+        <p class="mono case-hero__kicker"><span class="accent">Frame {p.frame}</span> · {p.kind}</p>
+        <h1 class="display case-hero__title">{p.title}</h1>
+        <dl class="case-hero__meta mono">
+          <div><dt class="faint">Role</dt><dd>{p.role}</dd></div>
+          <div><dt class="faint">Years</dt><dd>{p.years}</dd></div>
+          <div><dt class="faint">Disciplines</dt><dd>{p.disciplines.map((d) => disciplineLabels[d]).join(' · ')}</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="case-intro wrap">
+      <p class="case-intro__lede lede" data-reveal="expose">{p.summary}</p>
+      {p.brief && (
+        <dl class="brief">
+          {p.brief.map((b) => (
+            <div class="brief__row">
+              <dt class="mono accent">{b.label}</dt>
+              <dd class="body-copy">{b.text}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
+
+    {p.numbers && (
+      <section class="case-numbers wrap" aria-label="Results">
+        {p.numbers.map((n) => (
+          <div class="case-numbers__item">
+            <span class="display case-numbers__v">{n.value}</span>
+            <span class="mono dim">{n.label}</span>
+          </div>
+        ))}
+      </section>
+    )}
+
+    {p.chapters.map((c, ci) => (
+      <section class:list={['chapter', `chapter--${c.layout}`]}>
+        <header class="chapter__head wrap">
+          <span class="mono accent">{p.frame}.{ci + 1}</span>
+          <h2 class="chapter__title" data-reveal="rack">{c.title}</h2>
+          {c.text && <p class="body-copy chapter__text">{c.text}</p>}
+        </header>
+
+        {c.layout === 'strip' && c.shots && (
+          <div class="strip" data-strip>
+            <div class="strip__track">
+              {c.shots.map((s, i) => (
+                <figure class="strip__frame">
+                  <span class="mono strip__edge" aria-hidden="true">▸ {String(i + 1).padStart(2, '0')}A</span>
+                  <Photo src={s.src} alt={s.alt} develop={false} ratio="3 / 4" sizes="(max-width: 860px) 70vw, 32vw" af="View" />
+                </figure>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {c.layout === 'carousel' && c.shots && (
+          <div class="carousel wrap" data-carousel>
+            <div class="carousel__track">
+              {c.shots.map((s, i) => (
+                <figure class="carousel__slide">
+                  <Photo src={s.src} alt={s.alt} develop={false} ratio="1 / 1" sizes="(max-width: 860px) 78vw, 30vw" />
+                  <figcaption class="mono dim">{String(i + 1).padStart(2, '0')} / {String(c.shots!.length).padStart(2, '0')}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <div class="carousel__bar" aria-hidden="true"><span></span></div>
+          </div>
+        )}
+
+        {['feature', 'pair', 'grid', 'stack'].includes(c.layout) && c.shots && (
+          <div class:list={['gallery wrap', `gallery--${c.layout}`]} data-rs>
+            {c.shots.map((s, i) => (
+              <Photo
+                src={s.src}
+                alt={s.alt}
+                develop={developFor(c, i) as never}
+                class={`g-${i}`}
+                af="View"
+                sizes={c.layout === 'stack' ? '(max-width: 860px) 100vw, 90vw' : c.layout === 'feature' && i === 0 ? '(max-width: 860px) 100vw, 66vw' : '(max-width: 860px) 100vw, 40vw'}
+              />
+            ))}
+          </div>
+        )}
+
+        {c.reels && (
+          <div class="reels wrap">
+            {c.reels.map((r) => (
+              <figure class:list={['reel-card', { 'reel-card--wide': r.wide }]}>
+                <div class="frame" data-af="Playing">
+                  <video muted loop playsinline preload="none" poster={`/media/${r.src}.jpg`} data-inview aria-label={r.label}>
+                    <source src={`/media/${r.src}.mp4`} type="video/mp4" />
+                  </video>
+                </div>
+                <figcaption class="mono dim">{r.label}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+      </section>
+    ))}
+
+    {p.hooks && (
+      <section class="hooks wrap" aria-label="Hooks that performed">
+        <p class="mono dim">Top-performing hooks</p>
+        <ol class="hooks__list">
+          {p.hooks.map((h) => <li><span class="hooks__cap" data-reveal="expose">{h}</span></li>)}
+        </ol>
+      </section>
+    )}
+
+    {p.quotes && (
+      <section class="quotes wrap">
+        {p.quotes.map((q) => <blockquote class="serif quotes__q" data-reveal="rack">{q}</blockquote>)}
+      </section>
+    )}
+
+    <a class="next" href={`/work/${next.slug}`} data-shutter-label={next.title} data-af="Advance">
+      <span class="next__img" aria-hidden="true">
+        {next.grade !== 'type' && <Photo src={next.cover.src} alt="" develop={false} ratio="auto" sizes="100vw" />}
+      </span>
+      <span class="wrap next__copy">
+        <span class="mono">Next frame · {next.frame}</span>
+        <span class="display next__title">{next.title}</span>
+        <span class="mono dim">{next.kind}</span>
+      </span>
+    </a>
+  </article>
+</Base>
+
+<style>
+  /* ambience per project: the page carries the light of its shoot */
+  .case { --amb-a: rgba(242, 182, 109, 0.16); --amb-b: rgba(11, 10, 9, 0); background: var(--bg); color: var(--fg); }
+  .grade-noir { --amb-a: rgba(206, 170, 120, 0.12); }
+  .grade-olive { --amb-a: rgba(120, 140, 80, 0.2); }
+  .grade-stage { --amb-a: rgba(217, 38, 46, 0.22); --amb-b: rgba(40, 160, 160, 0.14); }
+  .grade-gilded { --amb-a: rgba(242, 182, 109, 0.24); }
+  .grade-warm { --amb-a: rgba(242, 160, 90, 0.16); }
+  .grade-film { --amb-a: rgba(78, 110, 107, 0.2); }
+  .grade-documentary { --amb-a: rgba(217, 38, 46, 0.14); }
+  .grade-daylight, .grade-clean, .grade-type { --amb-a: rgba(242, 182, 109, 0.22); }
+
+  .case-hero {
+    position: relative; min-height: 100dvh; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--gutter); padding: calc(var(--nav-h) + 3vh) var(--gutter) 4vh; align-items: end; overflow: hidden;
+  }
+  .case-hero__amb {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(60% 70% at 72% 40%, var(--amb-a), transparent 70%), radial-gradient(40% 50% at 15% 85%, var(--amb-b), transparent 70%);
+  }
+  .case-hero__media { grid-column: 6 / -1; grid-row: 1; align-self: stretch; position: relative; min-height: 70vh; transform-origin: 50% 0; }
+  .case-hero__media :global(.photo) { position: absolute; inset: 0; height: 100%; aspect-ratio: auto !important; }
+  .case-hero__media :global(img) { object-position: 50% 16%; }
+  .case-hero__copy { grid-column: 1 / 9; grid-row: 1; position: relative; z-index: 2; display: grid; gap: 1.6rem; mix-blend-mode: difference; color: #efe8dc; }
+  .on-paper .case-hero__copy { mix-blend-mode: normal; color: var(--fg); }
+  .case-hero__title { font-size: clamp(3.2rem, 10.5vw, 12rem); font-stretch: 100%; overflow-wrap: anywhere; }
+  .case-hero__meta { display: flex; flex-wrap: wrap; gap: 1.4rem 2.6rem; }
+  .case-hero__meta dd { margin: 0.3rem 0 0; }
+  .case-hero__type { grid-column: 1 / -1; grid-row: 1; align-self: center; display: grid; gap: 0.5rem; padding-bottom: 20vh; }
+  .case-hero__type .serif { font-size: clamp(2rem, 5vw, 5rem); color: var(--fg-dim); }
+  .case-hero__type .display { font-size: clamp(4rem, 15vw, 16rem); color: var(--accent); }
+
+  .case-intro { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); padding-top: clamp(5rem, 10vw, 9rem); padding-bottom: clamp(4rem, 8vw, 7rem); }
+  .case-intro__lede { grid-column: 1 / 9; max-width: 30ch; font-size: clamp(1.6rem, 3vw, 2.9rem); }
+  .brief { grid-column: 5 / -1; margin-top: clamp(3rem, 6vw, 5rem); border-top: 1px solid var(--rule); }
+  .brief__row { display: grid; grid-template-columns: 12rem 1fr; gap: var(--gutter); padding: 1.6rem 0; border-bottom: 1px solid var(--rule); }
+  .brief__row dd { margin: 0; color: var(--fg-dim); }
+
+  .case-numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gutter); padding-bottom: clamp(4rem, 8vw, 7rem); }
+  .case-numbers__item { display: grid; gap: 0.6rem; border-top: 1px solid var(--rule); padding-top: 1.2rem; }
+  .case-numbers__v { font-size: clamp(2.6rem, 6vw, 6rem); font-stretch: 100%; }
+
+  .chapter { padding: clamp(3.5rem, 8vw, 7rem) 0; }
+  .chapter__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); align-items: baseline; margin-bottom: clamp(2rem, 4vw, 3.4rem); }
+  .chapter__head .mono { grid-column: 1 / 2; }
+  .chapter__title { grid-column: 2 / 9; font-size: var(--fs-xl); font-weight: 750; font-stretch: 112%; letter-spacing: -0.03em; line-height: 0.95; text-transform: uppercase; }
+  .chapter__text { grid-column: 9 / -1; }
+
+  .gallery { display: grid; gap: clamp(0.8rem, 1.6vw, 1.4rem); }
+  .gallery--feature { grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: start; }
+  .gallery--feature :global(.g-0) { grid-column: 1 / 5; grid-row: span 2; }
+  .gallery--feature :global(.photo:not(.g-0)) { grid-column: span 2; }
+  .gallery--feature :global(.g-1) { grid-column: 5 / 7; }
+  .gallery--feature :global(.g-2) { grid-column: 5 / 7; }
+  .gallery--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .gallery--pair :global(.photo:nth-child(even)) { margin-top: clamp(3rem, 12vw, 12rem); }
+  .gallery--grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gallery--grid :global(.photo) { aspect-ratio: 4 / 5 !important; }
+  .gallery--stack { grid-template-columns: 1fr; max-width: 1400px; }
+
+  .strip { overflow: hidden; }
+  .strip__track { display: flex; gap: clamp(0.8rem, 1.6vw, 1.4rem); padding: 0 var(--gutter); width: max-content; }
+  .strip__frame { position: relative; width: clamp(240px, 30vw, 520px); background: #110f0d; padding: 1.8rem 0.9rem 0.9rem; }
+  .strip__edge { position: absolute; left: 0.9rem; top: 0.55rem; color: rgba(242, 182, 109, 0.75); font-size: 0.58rem; }
+
+  .carousel { overflow: visible; }
+  .carousel__track { display: flex; gap: 1rem; cursor: grab; width: max-content; }
+  .carousel__slide { width: clamp(240px, 30vw, 460px); display: grid; gap: 0.6rem; }
+  .carousel__bar { height: 1px; background: var(--rule); margin-top: 1.6rem; position: relative; }
+  .carousel__bar span { position: absolute; left: 0; top: 0; height: 1px; width: 100%; background: var(--fg); transform-origin: 0 0; transform: scaleX(0.1); }
+
+  .reels { display: flex; flex-wrap: wrap; gap: clamp(0.8rem, 1.6vw, 1.4rem); margin-top: 1rem; }
+  .reel-card { width: clamp(200px, 22vw, 330px); display: grid; gap: 0.7rem; }
+  .reel-card .frame { aspect-ratio: 9 / 16; }
+  .reel-card--wide { width: min(100%, 760px); }
+  .reel-card--wide .frame { aspect-ratio: 1280 / 606; }
+
+  .hooks { padding: clamp(4rem, 9vw, 8rem) var(--gutter); display: grid; gap: 2rem; }
+  .hooks__list { display: grid; gap: 1.1rem; }
+  .hooks__cap {
+    display: inline; font-size: clamp(1.5rem, 3.4vw, 3.2rem); font-weight: 650; font-stretch: 100%; line-height: 1.35;
+    background: rgba(0, 0, 0, 0.72); color: #fff; padding: 0.06em 0.3em; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  }
+  .on-paper .hooks__cap { background: var(--ink); color: var(--paper); }
+
+  .quotes { padding: clamp(4rem, 9vw, 8rem) var(--gutter); display: grid; gap: 2.4rem; }
+  .quotes__q { font-size: clamp(2.2rem, 5.4vw, 5.6rem); line-height: 1.02; max-width: 18ch; }
+  .quotes__q:nth-child(even) { justify-self: end; text-align: right; }
+
+  .next { position: relative; display: block; min-height: 78vh; overflow: hidden; color: #efe8dc; background: var(--ink); }
+  .next__img { position: absolute; inset: 0; opacity: 0.38; transition: opacity 0.9s var(--ease-expo), transform 1.6s var(--ease-expo); }
+  .next__img :global(.photo) { height: 100%; aspect-ratio: auto !important; }
+  .next:hover .next__img { opacity: 0.62; transform: scale(1.03); }
+  .next__copy { position: relative; min-height: 78vh; display: grid; align-content: end; gap: 1rem; padding-bottom: 4rem; }
+  .next__title { font-size: clamp(3rem, 11vw, 12rem); font-stretch: 100%; }
+
+  @media (max-width: 860px) {
+    .case-hero { grid-template-columns: 1fr; align-content: end; }
+    .case-hero__media { grid-column: 1; min-height: 62vh; }
+    .case-hero__copy { grid-column: 1; }
+    .case-intro__lede, .brief { grid-column: 1 / -1; }
+    .brief__row { grid-template-columns: 1fr; gap: 0.5rem; }
+    .case-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chapter__head .mono, .chapter__title, .chapter__text { grid-column: 1 / -1; }
+    .gallery--feature, .gallery--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gallery--feature :global(.g-0) { grid-column: 1 / -1; grid-row: auto; }
+    .gallery--feature :global(.photo:not(.g-0)), .gallery--feature :global(.g-1), .gallery--feature :global(.g-2) { grid-column: span 1; }
+    .reel-card { width: calc(50% - 0.5rem); }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, Draggable, ready, reduced, SplitText } from '../../scripts/core';
+
+  Promise.all([ready, document.fonts.ready]).then(() => {
+    const hero = document.querySelector<HTMLElement>('.case-hero');
+    if (hero && !reduced) {
+      const img = hero.querySelector('img');
+      const title = hero.querySelector<HTMLElement>('.case-hero__title');
+      const tl = gsap.timeline();
+      if (img) {
+        tl.fromTo(img, { filter: 'invert(1) sepia(0.6) brightness(1.2) contrast(0.5)', scale: 1.08 },
+          { filter: 'invert(0) sepia(0) brightness(1) contrast(1)', scale: 1, duration: 2.4, ease: 'power2.out', clearProps: 'filter' }, 0);
+      }
+      if (title) {
+        const split = SplitText.create(title, { type: 'chars,words', mask: 'words', aria: 'none' });
+        tl.from(split.chars, { yPercent: 110, filter: 'blur(8px)', stagger: 0.025, duration: 1.4, clearProps: 'filter' }, 0.25);
+      }
+      tl.from(hero.querySelectorAll('.case-hero__kicker, .case-hero__meta > div'), { opacity: 0, y: 16, stagger: 0.07, duration: 1.1 }, 0.5);
+      gsap.to('.case-hero__media', {
+        yPercent: 8, ease: 'none',
+        scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
+      });
+    }
+
+    // film strips: vertical scroll advances the film horizontally
+    document.querySelectorAll<HTMLElement>('[data-strip]').forEach((strip) => {
+      const track = strip.querySelector<HTMLElement>('.strip__track')!;
+      const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+      if (reduced || dist() < 40) { strip.style.overflowX = 'auto'; return; }
+      gsap.to(track, {
+        x: () => -dist(), ease: 'none',
+        scrollTrigger: { trigger: strip, start: 'center center', end: () => `+=${dist()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true, refreshPriority: 1 },
+      });
+      gsap.from(track.querySelectorAll('.strip__frame'), {
+        opacity: 0, x: 120, filter: 'blur(10px)', stagger: 0.08, duration: 1.4, clearProps: 'filter',
+        scrollTrigger: { trigger: strip, start: 'top 85%', once: true },
+      });
+    });
+
+    // carousel: drag with inertia, progress bar follows
+    document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((wrap) => {
+      const track = wrap.querySelector<HTMLElement>('.carousel__track')!;
+      const bar = wrap.querySelector<HTMLElement>('.carousel__bar span')!;
+      const min = () => Math.min(0, wrap.clientWidth - track.scrollWidth);
+      const paint = (x: number) => gsap.set(bar, { scaleX: 0.1 + 0.9 * (min() ? x / min() : 1) });
+      Draggable.create(track, {
+        type: 'x', inertia: true, edgeResistance: 0.85,
+        bounds: { minX: min(), maxX: 0 },
+        onDrag() { paint(this.x); }, onThrowUpdate() { paint(this.x); },
+      });
+      gsap.from(track.children, {
+        opacity: 0, x: 80, stagger: 0.06, duration: 1.2,
+        scrollTrigger: { trigger: wrap, start: 'top 85%', once: true },
+      });
+    });
+
+    ScrollTrigger.refresh();
+  });
+</script>

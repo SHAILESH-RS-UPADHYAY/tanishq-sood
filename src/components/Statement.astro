@@ -1,0 +1,168 @@
+---
+import { profile } from '../data/site';
+---
+<section class="statement section" data-exposure="ISO 100 | f/5.6 | 1/60" aria-labelledby="statement-title">
+  <div class="wrap statement__grid">
+    <p class="mono dim statement__label">How Tanishq works</p>
+    <h2 id="statement-title" class="statement__title">
+      <span class="statement__row"><span class="display">Built on</span> <span class="serif statement__ink">instinct.</span></span>
+      <span class="statement__row statement__row--b">
+        <span class="display">Informed by</span>
+        <span class="statement__data"><span class="display statement__word">data.</span><canvas class="statement__histo" aria-hidden="true"></canvas></span>
+      </span>
+    </h2>
+    <ol class="statement__list">
+      {profile.philosophy.map((p, i) => (
+        <li>
+          <span class="mono accent">0{i + 1}</span>
+          <h3>{p.k}</h3>
+          <p class="body-copy">{p.v}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .statement__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
+  .statement__label { grid-column: 1 / 4; padding-top: 1.2rem; }
+  .statement__title { grid-column: 1 / -1; font-size: clamp(2.8rem, 8.4vw, 9.6rem); line-height: 0.92; }
+  .statement__row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.22em; }
+  .statement__row--b { justify-content: flex-end; }
+  .statement__title .display { font-stretch: 100%; }
+  .statement__ink {
+    font-size: 1.12em; line-height: 0.8; padding-right: 0.08em; color: var(--paper);
+    --ink: 120%;
+    -webkit-mask-image: linear-gradient(100deg, #000 0%, #000 var(--ink), transparent calc(var(--ink) + 16%));
+    mask-image: linear-gradient(100deg, #000 0%, #000 var(--ink), transparent calc(var(--ink) + 16%));
+  }
+  .statement__data { position: relative; display: inline-block; }
+  .statement__histo { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .statement.has-histo .statement__word { color: transparent; }
+
+  .statement__list {
+    grid-column: 6 / -1; margin-top: clamp(3rem, 8vw, 7rem);
+    display: grid; gap: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .statement__list li {
+    display: grid; grid-template-columns: 4rem 1fr 1.6fr; gap: var(--gutter); align-items: baseline;
+    padding: 1.6rem 0; border-bottom: 1px solid var(--rule);
+  }
+  .statement__list h3 { font-size: var(--fs-l); font-weight: 600; font-stretch: 112%; letter-spacing: -0.02em; }
+  @media (max-width: 860px) {
+    .statement__label, .statement__list { grid-column: 1 / -1; }
+    .statement__row--b { justify-content: flex-start; }
+    .statement__list li { grid-template-columns: 3rem 1fr; }
+    .statement__list li p { grid-column: 2; }
+  }
+</style>
+
+<script>
+  import { gsap, ready, reduced } from '../scripts/core';
+
+  const sec = document.querySelector<HTMLElement>('.statement');
+  const ink = document.querySelector<HTMLElement>('.statement__ink');
+  const word = document.querySelector<HTMLElement>('.statement__word');
+  const canvas = document.querySelector<HTMLCanvasElement>('.statement__histo');
+
+  ready.then(() => {
+    if (!sec || !ink || !word || !canvas || reduced) return;
+
+    // instinct: written by hand, left to right
+    gsap.fromTo(ink, { '--ink': '-20%' }, {
+      '--ink': '120%', ease: 'none',
+      scrollTrigger: { trigger: ink, start: 'top 85%', end: 'top 45%', scrub: 0.8 },
+    });
+
+    // data: an exposure histogram that resolves into letterforms
+    document.fonts.ready.then(() => buildHistogram(sec, word, canvas));
+  });
+
+  type Col = { x: number; runs: [number, number][]; h: number };
+
+  function buildHistogram(sec: HTMLElement, word: HTMLElement, canvas: HTMLCanvasElement) {
+    const dpr = Math.min(devicePixelRatio, 2);
+    let cols: Col[] = [];
+    let W = 0, H = 0, base = 0, bar = 3;
+    let progress = 0;
+    const ctx = canvas.getContext('2d')!;
+
+    const measure = () => {
+      const cs = getComputedStyle(word);
+      const r = word.getBoundingClientRect();
+      const size = parseFloat(cs.fontSize);
+      W = Math.ceil(r.width + size * 0.1);
+      H = Math.ceil(r.height * 1.25);
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
+      canvas.style.top = `${-(H - r.height) / 2}px`;
+
+      const off = document.createElement('canvas');
+      off.width = W; off.height = H;
+      const o = off.getContext('2d', { willReadFrequently: true })!;
+      o.fillStyle = '#fff';
+      o.textBaseline = 'alphabetic';
+      try { (o as CanvasRenderingContext2D & { fontStretch: string }).fontStretch = 'normal'; } catch {}
+      o.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+      const m = o.measureText(word.textContent || '');
+      base = (H - r.height) / 2 + (r.height + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+      o.fillText(word.textContent || '', 0, base);
+      const data = o.getImageData(0, 0, W, H).data;
+
+      bar = Math.max(2, Math.round(size / 46));
+      cols = [];
+      for (let x = 0; x < W; x += bar + 1) {
+        const runs: [number, number][] = [];
+        let start = -1;
+        for (let y = 0; y < H; y++) {
+          let on = false;
+          for (let dx = 0; dx < bar && !on; dx++) on = data[(y * W + Math.min(W - 1, x + dx)) * 4 + 3] > 120;
+          if (on && start < 0) start = y;
+          if (!on && start >= 0) { runs.push([start, y]); start = -1; }
+        }
+        if (start >= 0) runs.push([start, H]);
+        if (runs.length) cols.push({ x, runs, h: H * (0.18 + Math.random() * 0.62) * Math.sin((x / W) * Math.PI * 0.9 + 0.3) });
+      }
+      draw();
+    };
+
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--safelight').trim() || '#d9262e';
+    const draw = () => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const n = cols.length;
+      cols.forEach((c, i) => {
+        // left-to-right wave so letters resolve in reading order
+        const local = gsap.utils.clamp(0, 1, progress * 1.6 - (i / n) * 0.6);
+        const e = 1 - Math.pow(1 - local, 3);
+        c.runs.forEach(([y0, y1], k) => {
+          const hy0 = k === 0 ? base - c.h : base;
+          const hy1 = base;
+          const top = hy0 + (y0 - hy0) * e;
+          const bot = hy1 + (y1 - hy1) * e;
+          if (bot - top < 0.5) return;
+          ctx.fillStyle = '#efe8dc';
+          ctx.fillRect(c.x, top, bar, bot - top);
+          // clipped highlights read red until the frame is exposed correctly
+          if (k === 0 && e < 0.85 && c.h > H * 0.62) {
+            ctx.fillStyle = accent;
+            ctx.globalAlpha = 1 - e;
+            ctx.fillRect(c.x, top, bar, Math.min(10, bot - top));
+            ctx.globalAlpha = 1;
+          }
+        });
+      });
+    };
+
+    measure();
+    sec.classList.add('has-histo');
+    new ResizeObserver(() => measure()).observe(word);
+    gsap.to({}, {
+      scrollTrigger: {
+        trigger: word, start: 'top 90%', end: 'top 40%', scrub: 0.6,
+        onUpdate: (self) => { progress = self.progress; draw(); },
+      },
+    });
+  }
+</script>

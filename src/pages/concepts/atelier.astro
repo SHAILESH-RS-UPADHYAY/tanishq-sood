@@ -1,0 +1,373 @@
+---
+import '@fontsource/italiana/400';
+import '@fontsource-variable/hanken-grotesk/wght';
+import Concept from '../../layouts/Concept.astro';
+import Photo from '../../components/Photo.astro';
+import { getImage } from 'astro:assets';
+import { img } from '../../lib/img';
+import { profile, numbers } from '../../data/site';
+import { projects } from '../../data/projects';
+
+const heroTex = await getImage({ src: img('photos/2-3.jpg'), width: 2000, format: 'webp' });
+const tags = projects.filter((p) => p.grade !== 'type');
+const ticks = Array.from({ length: 101 }, (_, i) => i);
+const marks = [...numbers].sort((a, b) => a.value - b.value);
+---
+<Concept title="Atelier · Tanishq Sood" description="Option 6: Tanishq Sood's portfolio as a tailoring house." slug="atelier" theme="#2b0a0e">
+  <main class="at">
+    <div class="at-curtain" aria-hidden="true">
+      <div class="at-curtain__half at-curtain__half--l"></div>
+      <div class="at-curtain__half at-curtain__half--r"></div>
+      <svg class="at-sign" viewBox="0 0 1000 220">
+        <text x="500" y="150" text-anchor="middle">Tanishq Sood</text>
+      </svg>
+      <p class="at-curtain__note">Atelier · by appointment</p>
+    </div>
+    <canvas class="at-thread" aria-hidden="true"></canvas>
+
+    <section class="at-hero" aria-labelledby="at-title">
+      <div class="at-hero__gl" data-src={heroTex.src} aria-hidden="true"></div>
+      <img class="at-hero__fallback" src={heroTex.src} alt="" />
+      <div class="at-hero__copy">
+        <p class="at-small">Atelier · Chandigarh</p>
+        <h1 id="at-title" class="at-title">Tanishq <br />Sood</h1>
+        <p class="at-sub">{profile.roles.join(' · ')}</p>
+      </div>
+      <p class="at-hero__note at-small">Move across the fabric</p>
+    </section>
+
+    <section class="at-measure" aria-labelledby="at-measure-title">
+      <h2 id="at-measure-title" class="at-h">Taken to measure</h2>
+      <div class="at-tape" aria-hidden="true">
+        <div class="at-tape__strip">
+          {ticks.map((t) => <i class:list={['at-tick', { 'at-tick--5': t % 5 === 0, 'at-tick--10': t % 10 === 0 }]} style={`left:${t}%`}>{t % 10 === 0 && <span>{t}</span>}</i>)}
+          {marks.map((m) => <b class="at-mark" style={`left:${m.value}%`}><span>{m.value}{m.suffix}</span><small>{m.label}</small></b>)}
+        </div>
+      </div>
+      <ul class="sr-only">{numbers.map((n) => <li>{n.value}{n.suffix} {n.label}</li>)}</ul>
+    </section>
+
+    <section class="at-collection" aria-labelledby="at-col-title">
+      <header class="at-col-head">
+        <h2 id="at-col-title" class="at-h">The collection</h2>
+        <p class="at-small">Drag the rail · hover a tag · click to turn it</p>
+      </header>
+      <div class="at-rail">
+        <div class="at-rail__bar" aria-hidden="true"></div>
+        <ul class="at-tags">
+          {tags.map((p, i) => (
+            <li class="at-tag" data-slug={p.slug} style={`--d:${(i % 5) * 0.12}s`}>
+              <span class="at-string" aria-hidden="true"></span>
+              <div class="at-tag__card">
+                <div class="at-tag__face at-tag__face--front">
+                  <i class="at-hole" aria-hidden="true"></i>
+                  <Photo src={p.cover.src} alt={p.cover.alt} develop={false} ratio="4 / 5" sizes="18vw" />
+                  <p class="at-tag__no">No. {p.frame}</p>
+                  <h3>{p.title}</h3>
+                </div>
+                <div class="at-tag__face at-tag__face--back">
+                  <i class="at-hole" aria-hidden="true"></i>
+                  <p class="at-tag__no">No. {p.frame} · {p.years}</p>
+                  <h3>{p.title}</h3>
+                  <p class="at-tag__role">{p.role}</p>
+                  <p class="at-tag__sum">{p.summary}</p>
+                  <a href={`/work/${p.slug}`}>View the piece ↗</a>
+                </div>
+              </div>
+              <button type="button" class="at-turn sr-only">Turn tag: {p.title}</button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="at-craft" aria-labelledby="at-craft-title">
+      <h2 id="at-craft-title" class="at-h">The craft</h2>
+      <div class="at-arches">
+        {[
+          ['bts-before-compliments', 'Before the compliments, there’s craft'],
+          ['bts-stitches-speak', 'Let the stitches speak'],
+          ['ai-vision-to-masterpiece', 'Vision, sketch, masterpiece'],
+        ].map(([v, l], i) => (
+          <figure class="at-arch" style={`--i:${i}`}>
+            <div class="at-arch__frame">
+              <video muted loop playsinline preload="none" poster={`/media/${v}.jpg`} aria-label={l}><source src={`/media/${v}.mp4`} type="video/mp4" /></video>
+            </div>
+            <figcaption>{l}</figcaption>
+            <svg class="at-chalk" viewBox="0 0 200 60" aria-hidden="true"><path d="M4 50 C 60 10, 140 60, 196 14" /></svg>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section class="at-appoint">
+      <div class="at-card">
+        <p class="at-small">By appointment</p>
+        <h2 class="at-title at-title--card">Book a shoot</h2>
+        <p class="at-sub">Senior creative, content and photography roles, and freelance shoots across India and abroad.</p>
+        <a class="at-mail" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <p class="at-small"><a href={profile.instagram.href} target="_blank" rel="noopener noreferrer">{profile.instagram.label}</a> · <a href={profile.linkedin.href} target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
+        <svg class="at-stitch" aria-hidden="true"><rect rx="14" /></svg>
+      </div>
+    </section>
+  </main>
+</Concept>
+
+<style is:global>
+  .at {
+    --ox: #2b0a0e; --esp: #160d0b; --cham: #eadbc0; --gold: #c9a45c; --dim: rgba(234, 219, 192, 0.62);
+    --disp: 'Italiana', 'Didot', Georgia, serif; --sans: 'Hanken Grotesk Variable', Arial, sans-serif;
+    background: var(--esp); color: var(--cham); font-family: var(--sans);
+  }
+  .at-small { font: 500 0.72rem/1.4 var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--dim); }
+  .at-small a { border-bottom: 1px solid var(--gold); }
+  .at-h { font: 400 clamp(2.6rem, 6vw, 6rem)/0.95 var(--disp); letter-spacing: 0.01em; }
+  .at-title { font: 400 clamp(4rem, 13vw, 14rem)/0.86 var(--disp); letter-spacing: 0.01em; }
+  .at-sub { font-size: clamp(0.95rem, 1.2vw, 1.15rem); color: var(--dim); max-width: 42ch; }
+
+  /* intro curtain */
+  .at-curtain { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; pointer-events: none; }
+  .at-curtain__half {
+    position: absolute; top: 0; bottom: 0; width: 50.5%;
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,0.18) 0 2px, transparent 2px 22px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px),
+      linear-gradient(90deg, #3a0d13, #2b0a0e 40%, #24080b);
+  }
+  .at-curtain__half--l { left: 0; box-shadow: inset -40px 0 60px rgba(0,0,0,0.45); }
+  .at-curtain__half--r { right: 0; box-shadow: inset 40px 0 60px rgba(0,0,0,0.45); }
+  .at-sign { position: relative; width: min(86vw, 1100px); overflow: visible; }
+  .at-sign text { font: 400 150px/1 var(--disp); fill: var(--cham); fill-opacity: 0; stroke: var(--gold); stroke-width: 1.3; stroke-dasharray: 6 5; }
+  .at-curtain__note { position: absolute; bottom: 8vh; left: 0; right: 0; text-align: center; font: 500 0.72rem/1 var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
+  html.reduced-motion .at-curtain { display: none; }
+
+  .at-thread { position: fixed; inset: 0; z-index: 250; pointer-events: none; width: 100%; height: 100%; }
+
+  .at-hero { position: relative; min-height: 100dvh; display: grid; align-items: end; overflow: hidden; background: var(--esp); }
+  .at-hero__gl, .at-hero__fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; }
+  .at-hero__gl canvas { width: 100% !important; height: 100% !important; }
+  .at-hero.has-gl .at-hero__fallback { display: none; }
+  .at-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(22,13,11,0.85), transparent 55%), linear-gradient(90deg, rgba(43,10,14,0.55), transparent 60%); pointer-events: none; }
+  .at-hero__copy { position: relative; z-index: 2; display: grid; gap: 1.2rem; padding: 0 clamp(1.2rem, 4vw, 4rem) 12vh; }
+  .at-hero__note { position: absolute; right: clamp(1.2rem, 4vw, 4rem); bottom: 12vh; z-index: 2; }
+
+  /* tape */
+  .at-measure { padding: 18vh 0 12vh; display: grid; gap: 4rem; }
+  .at-measure .at-h { padding: 0 clamp(1.2rem, 4vw, 4rem); }
+  .at-tape { overflow: hidden; padding: 2rem 0 7rem; }
+  .at-tape__strip {
+    position: relative; width: 340vw; height: 74px; margin-left: 8vw;
+    background: linear-gradient(180deg, #e9cf86, #d9b866); color: #2a1a08; box-shadow: 0 18px 40px rgba(0,0,0,0.4);
+    will-change: transform;
+  }
+  .at-tick { position: absolute; top: 0; width: 1px; height: 14px; background: rgba(42, 26, 8, 0.65); font-style: normal; }
+  .at-tick--5 { height: 22px; }
+  .at-tick--10 { height: 34px; background: #2a1a08; }
+  .at-tick span { position: absolute; top: 38px; left: 4px; font: 600 12px/1 var(--sans); }
+  .at-mark { position: absolute; top: 100%; width: 1px; height: 0; font-weight: 400; }
+  .at-mark::before { content: ''; position: absolute; left: 0; top: -74px; width: 2px; height: 120px; background: var(--gold); }
+  .at-mark span { position: absolute; top: 56px; left: 10px; white-space: nowrap; font: 400 clamp(2.4rem, 5vw, 4.6rem)/1 var(--disp); color: var(--cham); }
+  .at-mark small { position: absolute; top: 130px; left: 12px; width: 16ch; font: 500 0.72rem/1.4 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+
+  /* hang tags */
+  .at-collection { padding: 12vh 0 16vh; }
+  .at-col-head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; padding: 0 clamp(1.2rem, 4vw, 4rem); margin-bottom: 4rem; }
+  .at-rail { position: relative; overflow: hidden; padding-top: 30px; }
+  .at-rail__bar { position: absolute; left: 0; right: 0; top: 18px; height: 6px; border-radius: 3px; background: linear-gradient(180deg, #e6cf9a, #a98543); box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+  .at-tags { display: flex; gap: clamp(1.2rem, 2.4vw, 2.4rem); padding: 0 clamp(1.2rem, 4vw, 4rem); width: max-content; cursor: grab; }
+  .at-tag { position: relative; width: clamp(210px, 18vw, 290px); padding-top: 70px; transform-origin: 50% -40px; perspective: 1200px; }
+  .at-string { position: absolute; left: 50%; top: -12px; width: 1px; height: 96px; background: rgba(234, 219, 192, 0.6); }
+  .at-tag__card { position: relative; transform-style: preserve-3d; transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
+  .at-tag.is-turned .at-tag__card { transform: rotateY(180deg); }
+  .at-tag__face { background: var(--cham); color: #2a1410; border-radius: 10px; padding: 2.2rem 0.9rem 1.1rem; display: grid; gap: 0.5rem; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 18px 40px rgba(0,0,0,0.45); }
+  .at-tag__face--back { position: absolute; inset: 0; transform: rotateY(180deg); align-content: start; background: #f1e6d0; }
+  .at-hole { position: absolute; left: 50%; top: 0.8rem; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--esp); box-shadow: inset 0 0 0 2px var(--gold); }
+  .at-tag[data-slug="re-made2love"] .photo img { transform: scale(2.15); transform-origin: 7% 4%; }
+  .at-tag__no { font: 600 0.62rem/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: #8a5a2e; }
+  .at-tag h3 { font: 400 1.7rem/1 var(--disp); }
+  .at-tag__role { font-size: 0.78rem; font-weight: 600; }
+  .at-tag__sum { font-size: 0.8rem; line-height: 1.45; }
+  .at-tag a { margin-top: 0.4rem; font-size: 0.8rem; font-weight: 600; border-bottom: 1px solid #8a5a2e; justify-self: start; }
+
+  /* craft */
+  .at-craft { padding: 12vh clamp(1.2rem, 4vw, 4rem) 16vh; display: grid; gap: 4rem; }
+  .at-arches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 3rem); align-items: end; }
+  .at-arch { position: relative; display: grid; gap: 1rem; }
+  .at-arch:nth-child(2) { margin-bottom: 8vh; }
+  .at-arch__frame { aspect-ratio: 9 / 15; border-radius: 999px 999px 14px 14px; overflow: hidden; border: 1px solid rgba(201, 164, 92, 0.5); box-shadow: 0 0 0 10px rgba(201, 164, 92, 0.06), 0 30px 70px rgba(0,0,0,0.5); }
+  .at-arch__frame video { width: 100%; height: 100%; object-fit: cover; }
+  .at-arch figcaption { font: 400 1.5rem/1.1 var(--disp); }
+  .at-chalk { width: 70%; height: auto; overflow: visible; }
+  .at-chalk path { fill: none; stroke: rgba(234, 219, 192, 0.7); stroke-width: 1.4; stroke-dasharray: 5 6; }
+
+  /* appointment */
+  .at-appoint { padding: 10vh clamp(1.2rem, 4vw, 4rem) 22vh; display: grid; place-items: center; }
+  .at-card { position: relative; width: min(100%, 880px); padding: clamp(2.4rem, 6vw, 5rem); background: linear-gradient(160deg, #f3e7cf, #e3d1ae); color: #2a1410; border-radius: 18px; display: grid; gap: 1.4rem; box-shadow: 0 40px 90px rgba(0,0,0,0.55); }
+  .at-card .at-small { color: #7a5230; }
+  .at-card .at-sub { color: #5a3a22; }
+  .at-title--card { font-size: clamp(3rem, 8vw, 7rem); }
+  .at-mail { font: 400 clamp(1.4rem, 3vw, 2.6rem)/1.1 var(--disp); border-bottom: 1px solid #8a5a2e; justify-self: start; }
+  .at-stitch { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .at-stitch rect { x: 10px; y: 10px; width: calc(100% - 20px); height: calc(100% - 20px); fill: none; stroke: #8a5a2e; stroke-width: 1.2; stroke-dasharray: 7 6; animation: atmarch 6s linear infinite; }
+  @keyframes atmarch { to { stroke-dashoffset: -130; } }
+
+  @media (max-width: 860px) {
+    .at-arches { grid-template-columns: 1fr; }
+    .at-arch:nth-child(2) { margin-bottom: 0; }
+    .at-col-head { flex-direction: column; align-items: start; }
+    .at-tape__strip { width: 640vw; }
+    .at-hero__note { display: none; }
+  }
+</style>
+
+<script>
+  import { Renderer, Program, Mesh, Triangle, Texture } from 'ogl';
+  import { gsap, ScrollTrigger, Draggable, markReady, reduced, finePointer } from '../../scripts/core';
+
+  /* intro: a thread stitches the name, then the curtain parts */
+  const curtain = document.querySelector<HTMLElement>('.at-curtain')!;
+  const text = curtain.querySelector<SVGTextElement>('text')!;
+  if (reduced) { curtain.remove(); markReady(); }
+  else {
+    document.fonts.ready.then(() => {
+      gsap.timeline({ onComplete: () => curtain.remove() })
+        .fromTo(text, { strokeDashoffset: 1400, strokeDasharray: '1400 1400' }, { strokeDashoffset: 0, duration: 2.2, ease: 'power2.inOut' })
+        .set(text, { strokeDasharray: '6 5' })
+        .to(text, { fillOpacity: 1, duration: 0.8, ease: 'power2.out' }, '-=0.3')
+        .add(() => markReady())
+        .to('.at-sign, .at-curtain__note', { opacity: 0, y: -20, duration: 0.6, ease: 'power2.in' }, '+=0.35')
+        .to('.at-curtain__half--l', { xPercent: -100, skewY: 2, duration: 1.4, ease: 'expo.inOut' }, '<0.2')
+        .to('.at-curtain__half--r', { xPercent: 100, skewY: -2, duration: 1.4, ease: 'expo.inOut' }, '<')
+        .from('.at-hero__copy > *', { yPercent: 40, opacity: 0, filter: 'blur(10px)', stagger: 0.1, duration: 1.4, ease: 'expo', clearProps: 'filter' }, '<0.5');
+    });
+  }
+
+  /* hero: the photograph moves like silk under the cursor */
+  const host = document.querySelector<HTMLElement>('.at-hero__gl');
+  const hero = document.querySelector<HTMLElement>('.at-hero')!;
+  const canGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+  if (host && canGL && !reduced) {
+    const renderer = new Renderer({ dpr: Math.min(devicePixelRatio, 1.5) });
+    const gl = renderer.gl;
+    host.append(gl.canvas);
+    const tex = new Texture(gl, { generateMipmaps: false });
+    const im = new Image();
+    im.onload = () => { tex.image = im; uniforms.uSize.value = [im.naturalWidth, im.naturalHeight]; hero.classList.add('has-gl'); };
+    im.src = host.dataset.src!;
+    const uniforms = { tMap: { value: tex }, uRes: { value: [1, 1] }, uSize: { value: [1, 1] }, uMouse: { value: [0.5, 0.5] }, uForce: { value: 0 }, uTime: { value: 0 } };
+    const program = new Program(gl, {
+      vertex: `attribute vec2 uv; attribute vec2 position; varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position, 0.0, 1.0); }`,
+      fragment: /* glsl */ `
+        precision highp float;
+        uniform sampler2D tMap; uniform vec2 uRes; uniform vec2 uSize; uniform vec2 uMouse; uniform float uForce; uniform float uTime;
+        varying vec2 vUv;
+        vec2 cover(vec2 uv){ float rs = uRes.x/uRes.y, ri = uSize.x/uSize.y; vec2 s = rs > ri ? vec2(1.0, ri/rs) : vec2(rs/ri, 1.0); return (uv - 0.5) * s + vec2(0.5, 0.5 + (1.0 - s.y) * 0.4); }
+        void main(){
+          vec2 uv = vUv;
+          // slow drape: low-frequency waves like fabric moving in air
+          uv.x += sin(uv.y * 6.0 + uTime * 0.6) * 0.0035 + sin(uv.y * 13.0 - uTime * 0.9) * 0.0015;
+          uv.y += cos(uv.x * 5.0 + uTime * 0.5) * 0.0025;
+          // ripple around the cursor, like a hand passing over silk
+          vec2 d = uv - uMouse; d.x *= uRes.x / uRes.y;
+          float r = length(d);
+          float ring = sin(r * 46.0 - uTime * 5.0) * exp(-r * 7.0) * uForce;
+          uv += normalize(d + 1e-5) * ring * 0.012;
+          vec3 c = texture2D(tMap, cover(uv)).rgb;
+          // sheen: highlights catch on the ripple crests
+          c += vec3(0.95, 0.85, 0.65) * max(ring, 0.0) * 0.12;
+          gl_FragColor = vec4(c, 1.0);
+        }`,
+      uniforms,
+    });
+    const mesh = new Mesh(gl, { geometry: new Triangle(gl), program });
+    const resize = () => { const r = host.getBoundingClientRect(); renderer.setSize(r.width, r.height); uniforms.uRes.value = [r.width, r.height]; };
+    resize(); new ResizeObserver(resize).observe(host);
+    const m = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, f: 0, tf: 0 };
+    hero.addEventListener('pointermove', (e) => {
+      const r = host.getBoundingClientRect();
+      m.tx = (e.clientX - r.left) / r.width; m.ty = 1 - (e.clientY - r.top) / r.height; m.tf = 1;
+    });
+    hero.addEventListener('pointerleave', () => { m.tf = 0; });
+    let vis = true;
+    new IntersectionObserver(([en]) => { vis = en.isIntersecting; }).observe(hero);
+    const t0 = performance.now();
+    gsap.ticker.add(() => {
+      if (!vis) return;
+      if (!finePointer) { const t = (performance.now() - t0) / 1000; m.tx = 0.5 + Math.sin(t * 0.4) * 0.3; m.ty = 0.5 + Math.cos(t * 0.3) * 0.2; m.tf = 0.6; }
+      m.x += (m.tx - m.x) * 0.08; m.y += (m.ty - m.y) * 0.08; m.f += (m.tf - m.f) * 0.04;
+      uniforms.uMouse.value = [m.x, m.y]; uniforms.uForce.value = m.f; uniforms.uTime.value = (performance.now() - t0) / 1000;
+      renderer.render({ scene: mesh });
+    });
+  }
+
+  /* stitch-trail cursor: a gold thread follows the needle and fades */
+  const cv = document.querySelector<HTMLCanvasElement>('.at-thread')!;
+  if (finePointer && !reduced) {
+    const ctx = cv.getContext('2d')!;
+    const dpr = Math.min(devicePixelRatio, 2);
+    const size = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    size(); addEventListener('resize', size);
+    const pts: { x: number; y: number; t: number }[] = [];
+    let tx = 0, ty = 0, nx = 0, ny = 0;
+    addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; });
+    gsap.ticker.add(() => {
+      nx += (tx - nx) * 0.25; ny += (ty - ny) * 0.25;
+      const now = performance.now();
+      const last = pts[pts.length - 1];
+      if (!last || Math.hypot(nx - last.x, ny - last.y) > 3) pts.push({ x: nx, y: ny, t: now });
+      while (pts.length && now - pts[0].t > 900) pts.shift();
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      if (pts.length > 1) {
+        ctx.lineWidth = 1.4; ctx.setLineDash([6, 6]); ctx.lineCap = 'round';
+        for (let i = 1; i < pts.length; i++) {
+          const a = 1 - (now - pts[i].t) / 900;
+          ctx.strokeStyle = `rgba(201, 164, 92, ${(a * 0.9).toFixed(3)})`;
+          ctx.beginPath(); ctx.moveTo(pts[i - 1].x, pts[i - 1].y); ctx.lineTo(pts[i].x, pts[i].y); ctx.stroke();
+        }
+      }
+      // the needle
+      ctx.setLineDash([]); ctx.strokeStyle = '#eadbc0'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(nx - 7, ny + 7); ctx.lineTo(nx + 9, ny - 9); ctx.stroke();
+      ctx.beginPath(); ctx.arc(nx + 6.5, ny - 6.5, 1.8, 0, Math.PI * 2); ctx.stroke();
+    });
+    document.documentElement.style.cursor = 'none';
+  }
+
+  /* tape measure slides under the marks as you scroll */
+  const strip = document.querySelector<HTMLElement>('.at-tape__strip')!;
+  gsap.fromTo(strip, { x: '0vw' }, {
+    x: () => -(strip.scrollWidth - innerWidth * 0.84), ease: 'none',
+    scrollTrigger: { trigger: '.at-measure', start: 'top 80%', end: 'bottom 20%', scrub: 0.8, invalidateOnRefresh: true },
+  });
+
+  /* hang tags: drag the rail, tags swing on hover, click turns them */
+  const tagsWrap = document.querySelector<HTMLElement>('.at-tags')!;
+  const rail = document.querySelector<HTMLElement>('.at-rail')!;
+  let dragged = false;
+  Draggable.create(tagsWrap, {
+    type: 'x', inertia: true, edgeResistance: 0.85,
+    bounds: { minX: Math.min(0, rail.clientWidth - tagsWrap.scrollWidth), maxX: 0 },
+    onDragStart() { dragged = true; }, onRelease() { setTimeout(() => (dragged = false), 60); },
+  });
+  document.querySelectorAll<HTMLElement>('.at-tag').forEach((tag) => {
+    const swing = () => !reduced && gsap.fromTo(tag, { rotate: 0 }, { keyframes: { rotate: [7, -5, 3, -1.5, 0] }, duration: 1.6, ease: 'power1.out' });
+    tag.addEventListener('pointerenter', swing);
+    const turn = () => { tag.classList.toggle('is-turned'); swing(); };
+    tag.addEventListener('click', (e) => { if (dragged || (e.target as Element).closest('a')) return; turn(); });
+    tag.querySelector<HTMLButtonElement>('.at-turn')!.addEventListener('click', (e) => { e.stopPropagation(); turn(); });
+  });
+  if (!reduced) {
+    gsap.from('.at-tag', { y: -120, rotate: () => gsap.utils.random(-14, 14), opacity: 0, stagger: 0.08, duration: 1.6, ease: 'elastic.out(1, 0.55)', scrollTrigger: { trigger: '.at-rail', start: 'top 80%', once: true } });
+  }
+
+  /* craft: arches play in view, chalk lines are drawn */
+  document.querySelectorAll<HTMLElement>('.at-arch').forEach((a) => {
+    const v = a.querySelector('video')!;
+    ScrollTrigger.create({ trigger: a, start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive && !reduced ? v.play().catch(() => {}) : v.pause()) });
+    if (!reduced) {
+      gsap.from(a.querySelector('.at-arch__frame'), { clipPath: 'inset(100% 0 0 0 round 999px 999px 14px 14px)', duration: 1.6, ease: 'expo', scrollTrigger: { trigger: a, start: 'top 85%', once: true } });
+      gsap.from(a.querySelector('.at-chalk'), { clipPath: 'inset(0 100% 0 0)', duration: 1.4, ease: 'power2.out', scrollTrigger: { trigger: a, start: 'top 75%', once: true } });
+    }
+  });
+  if (!reduced) gsap.from('.at-card', { y: 80, rotate: -2, opacity: 0, duration: 1.6, ease: 'expo', scrollTrigger: { trigger: '.at-appoint', start: 'top 75%', once: true } });
+</script>

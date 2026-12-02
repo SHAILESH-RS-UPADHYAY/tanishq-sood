@@ -1,0 +1,91 @@
+---
+import { profile } from '../data/site';
+---
+<section class="hero" data-exposure="ISO 100 | f/2.8 | 1/125" aria-labelledby="hero-title">
+  <div class="hero__gl" data-wide="/tex/hero-wide.jpg" data-tall="/tex/hero-tall.jpg" aria-hidden="true"></div>
+  <picture class="hero__fallback" aria-hidden="true">
+    <source media="(max-aspect-ratio: 17/20)" srcset="/tex/hero-tall.jpg" />
+    <img src="/tex/hero-wide.jpg" alt="" fetchpriority="high" />
+  </picture>
+
+  <h1 id="hero-title" class="hero__title display wide">
+    <span class="hero__name">{profile.name}</span>
+    <span class="sr-only">, {profile.roles.join(', ')}</span>
+  </h1>
+
+  <div class="hero__foot wrap">
+    <p class="hero__line serif">I started as a photographer <br />obsessed with light.</p>
+    <div class="hero__side">
+      <p class="hero__roles mono">{profile.roles.join(' · ')}<br /><span class="dim">{profile.city}, India</span></p>
+      <div class="hero__cta">
+        <a class="btn" href="#work"><span class="btn__dot"></span>See the work</a>
+        <a class="btn" href="#contact">Let’s make light</a>
+      </div>
+    </div>
+  </div>
+  <p class="hero__exif mono dim" aria-hidden="true">Frame 01 · Addicted Bespoken · Black & white</p>
+</section>
+
+<style>
+  .hero {
+    position: relative; min-height: 100dvh; overflow: hidden;
+    display: grid; grid-template-rows: 1fr auto;
+    background: var(--ink);
+    isolation: isolate;
+  }
+  .hero__gl, .hero__fallback { position: absolute; inset: 0; z-index: -1; }
+  .hero__gl :global(canvas) { width: 100% !important; height: 100% !important; }
+  .hero__fallback img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) sepia(0.18) contrast(1.05) brightness(0.8); }
+  .hero.has-gl .hero__fallback { display: none; }
+
+  .hero__title {
+    align-self: start;
+    margin-top: calc(var(--nav-h) + 6vh);
+    padding: 0 var(--gutter);
+    font-size: clamp(3.4rem, 12.5vw, 15rem);
+    color: var(--safelight);
+    mix-blend-mode: multiply;
+    text-align: center;
+  }
+  /* WebGL draws the name inside the photograph; keep the heading for assistive tech */
+  .hero.has-gl .hero__name { opacity: 0; }
+
+  .hero__foot {
+    display: grid; grid-template-columns: 1.1fr 1fr; align-items: end; gap: var(--gutter);
+    padding-bottom: clamp(1.6rem, 4vh, 3rem);
+  }
+  .hero__line {
+    font-size: clamp(1.7rem, 3.4vw, 3.4rem); line-height: 1.04; color: var(--paper);
+    text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35);
+  }
+  .hero__side { justify-self: end; display: grid; gap: 1.2rem; justify-items: end; text-align: right; }
+  .hero__roles { color: var(--paper); }
+  .hero__cta { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: flex-end; }
+  .hero__exif {
+    position: absolute; right: var(--gutter); top: calc(var(--nav-h) + 0.6rem);
+    writing-mode: vertical-rl; transform: rotate(180deg); opacity: 0.7;
+  }
+  @media (max-width: 860px) {
+    .hero__foot { grid-template-columns: 1fr; }
+    .hero__side { justify-self: start; justify-items: start; text-align: left; }
+    .hero__cta { justify-content: flex-start; }
+    .hero__exif { display: none; }
+  }
+</style>
+
+<script>
+  import '../scripts/hero-gl';
+  import { gsap, ready, reduced, SplitText } from '../scripts/core';
+
+  Promise.all([ready, document.fonts.ready]).then(() => {
+    if (reduced) return;
+    const line = document.querySelector('.hero__line');
+    const side = document.querySelectorAll('.hero__roles, .hero__cta .btn');
+    if (!line) return;
+    const split = SplitText.create(line, { type: 'lines', mask: 'lines', aria: 'none' });
+    gsap.timeline({ delay: 0.9 })
+      .from(split.lines, { yPercent: 105, filter: 'blur(10px)', duration: 1.6, stagger: 0.12, clearProps: 'filter' })
+      .from(side, { opacity: 0, y: 14, filter: 'blur(6px)', stagger: 0.08, duration: 1.2, clearProps: 'filter' }, 0.35)
+      .from('.hero__exif', { opacity: 0, duration: 1.4 }, 0.6);
+  });
+</script>

@@ -1,0 +1,393 @@
+---
+import '@fontsource-variable/big-shoulders-display/wght';
+import '@fontsource/gloock/400';
+import Concept from '../../layouts/Concept.astro';
+import Photo from '../../components/Photo.astro';
+import { profile, numbers, recognition } from '../../data/site';
+
+const bars = Array.from({ length: 46 }, (_, i) => ((i * 7919) % 5) + 1);
+const contents = [
+  ['06', 'Editor’s letter', 'I started as a photographer obsessed with light.'],
+  ['08', 'Addicted Bespoken', 'A brand world built from scratch'],
+  ['12', 'The 1930’s Massacre', 'Cinema, cut as a suit'],
+  ['16', 'Portfolio', 'Live, interiors, streets, fashion'],
+  ['20', 'Re-Made2Love', 'Not a bag. A belief.'],
+  ['22', 'AI Art Direction', 'Casting a model that doesn’t exist'],
+  ['24', 'Credits & contact', 'Write to the editor'],
+];
+const ph = (src: string, alt: string, sizes = '30vw') => ({ src, alt, sizes });
+---
+<Concept title="Lookbook · Tanishq Sood" description="Option 2: Tanishq Sood's portfolio as a fashion magazine." slug="lookbook" theme="#d9cfbe">
+  <main class="lb">
+    <p class="lb-desk-note">Lookbook · Issue 05 · Scroll to open</p>
+    <section class="lb-book" aria-label="The issue">
+      <div class="lb-stage">
+        <div class="lb-tilt">
+          <div class="lb-spread">
+            <!-- base right page: the back cover, revealed when every leaf is turned -->
+            <div class="lb-base lb-page lb-page--right lb-backcover">
+              <Photo src="photos/img-20240423-wa0003-3.jpg" alt="Black and white figure in a poncho and hat in an open field" develop={false} sizes="40vw" />
+              <div class="lb-backcover__copy">
+                <p class="lb-kicker">Next issue</p>
+                <p class="lb-serif">Your brand, shot like cinema.</p>
+                <svg class="lb-barcode" viewBox="0 0 92 40" aria-hidden="true">{bars.map((w, i) => <rect x={i * 2} y="0" width={w > 3 ? 1.4 : 0.7} height="32" />)}<text x="0" y="39">9 772026 050005</text></svg>
+              </div>
+            </div>
+
+            <!-- leaf 0: cover / contents -->
+            <div class="lb-leaf" data-i="0">
+              <div class="lb-face lb-face--front lb-cover">
+                <Photo src="photos/img-8967-1.jpg" alt="Tanishq Sood's cover image: model in a floral embroidered blazer and black hat" develop={false} eager sizes="40vw" />
+                <h1 class="lb-mast" aria-label="Tanishq Sood, Lookbook">{'TANISHQ'.split('').map((l) => <span>{l}</span>)}</h1>
+                <p class="lb-issue">Issue 05 · November 2026 · Chandigarh</p>
+                <ul class="lb-lines">
+                  <li><span>The 1930’s Massacre</span> a collection shot like cinema</li>
+                  <li><span>25+ campaigns</span> one brand world</li>
+                  <li><span>“The detail you didn’t notice until now.”</span></li>
+                  <li><span>Conscious doesn’t mean boring</span></li>
+                </ul>
+                <svg class="lb-barcode lb-barcode--cover" viewBox="0 0 92 40" aria-hidden="true">{bars.map((w, i) => <rect x={i * 2} y="0" width={w > 3 ? 1.4 : 0.7} height="32" />)}<text x="0" y="39">9 772026 050005</text></svg>
+                <i class="lb-glare" aria-hidden="true"></i>
+                <i class="lb-shade" aria-hidden="true"></i>
+              </div>
+              <div class="lb-face lb-face--back lb-page lb-page--left">
+                <p class="lb-run">Lookbook · Issue 05</p>
+                <h2 class="lb-h-serif">Contents</h2>
+                <ol class="lb-toc">
+                  {contents.map(([n, t, d]) => <li><b>{n}</b><span><strong>{t}</strong><em>{d}</em></span></li>)}
+                </ol>
+                <p class="lb-folio">04</p>
+                <i class="lb-shade" aria-hidden="true"></i>
+              </div>
+            </div>
+
+            <!-- leaf 1: editor's letter / AB photo -->
+            <div class="lb-leaf" data-i="1">
+              <div class="lb-face lb-face--front lb-page lb-page--right">
+                <p class="lb-run">Editor’s letter</p>
+                <h2 class="lb-h-serif lb-h-serif--big">I started as a photographer obsessed with light.</h2>
+                <div class="lb-letter">
+                  <p class="lb-drop">Five years later, I run creative teams, write strategy docs and track performance, without losing the instinct for what looks and feels right.</p>
+                  <p>Today: Creative Director at Webvory for The Dress Outlet and KOS Couture. Before that, Creative Head and Senior Photographer for Addicted Bespoken and Saleberate.</p>
+                </div>
+                <div class="lb-sign">
+                  <div class="lb-sign__img"><Photo src="pdf/p02-03.jpg" alt="Black and white portrait of Tanishq Sood" develop={false} sizes="12vw" /></div>
+                  <p><span class="lb-serif">Tanishq Sood</span><br /><small>{profile.roles.join(' · ')}</small></p>
+                </div>
+                <p class="lb-folio">06</p>
+                <i class="lb-shade" aria-hidden="true"></i>
+              </div>
+              <div class="lb-face lb-face--back lb-page lb-page--left lb-bleed">
+                <Photo src="photos/2-3.jpg" alt="Cream studded western suit and black hat, low-key studio" develop={false} sizes="40vw" />
+                <p class="lb-cap">Addicted Bespoken · Fall campaign</p>
+                <i class="lb-shade" aria-hidden="true"></i>
+              </div>
+            </div>
+
+            <!-- leaf 2: AB story / 1930s photo -->
+            <div class="lb-leaf" data-i="2">
+              <div class="lb-face lb-face--front lb-page lb-page--right">
+                <p class="lb-run">Feature</p>
+                <h2 class="lb-h-cond">Addicted<br />Bespoken</h2>
+                <p class="lb-deck">A bold, high-conversion identity for a premium menswear brand, built alongside a performance content engine for paid social.</p>
+                <div class="lb-cols">
+                  <p><strong>The brief.</strong> Luxury country-western tailoring that converts. Narrative hooks on identity, aspiration and motion; every piece mapped to the funnel.</p>
+                  <p><strong>The work.</strong> 25+ campaigns and lookbooks, angle-based ad variants, and a footwear line launched solo from sketch to web page.</p>
+                </div>
+                <div class="lb-stats">
+                  <div><b>25+</b><span>campaigns</span></div><div><b>70%</b><span>engagement lift</span></div><div><b>1</b><span>footwear line, solo</span></div>
+                </div>
+                <blockquote class="lb-pull">“Every frame deliberate. Every reel calculated.”</blockquote>
+                <p class="lb-folio">09</p>
+                <i class="lb-shade" aria-hidden="true"></i>
+              </div>
+              <div class="lb-face lb-face--back lb-page lb-page--left lb-bleed">
+                <Photo src="pdf/p10-03.jpg" alt="Black and white portrait of a man in a fedora exhaling smoke" develop={false} sizes="40vw" />
+                <p class="lb-cap lb-cap--light">The 1930’s Massacre · 2024</p>
+                <i class="lb-shade" aria-hidden="true"></i>
+              </div>
+            </div>
+
+            <!-- leaf 3: 1930s story / portfolio A -->
+            <div class="lb-leaf" data-i="3">
+              <div class="lb-face lb-face--front lb-page lb-page--right">
+                <p class="lb-run">Feature</p>
+                <h2 class="lb-h-cond">The 1930’s<br />Massacre</h2>
+                <p class="lb-deck">Power, rebellion and timeless style. A vintage menswear collection shot as one cinematic world.</p>
+                <p class="lb-body">Concept, creative direction, photography and video: moodboards, compositions, low-key lighting, styling and period posing, all building toward character-driven frames and a dark vintage aesthetic.</p>
+                <div class="lb-duo">
+                  <Photo src="pdf/p17-04.jpg" alt="Man in a tailcoat and bowler hat in profile" develop={false} sizes="16vw" />
+                  <Photo src="pdf/p07-02.jpg" alt="Double-breasted black suit and fedora holding an umbrella" develop={false} sizes="16vw" />
+                </div>
+                <p class="lb-folio">13</p>
+                <i class="lb-shade" aria-hidden="true"></i>
+              </div>
+              <div class="lb-face lb-face--back lb-page lb-page--left">
+                <p class="lb-run">Portfolio</p>
+                <h2 class="lb-h-serif">Live & interiors</h2>
+                <div class="lb-grid">
+                  <figure><Photo src="photos/20240921-212116-1.jpg" alt="Rapper on stage in purple smoke" develop={false} sizes="16vw" /><figcaption>Jameson Connects</figcaption></figure>
+                  <figure><Photo src="photos/20240921-194922.jpg" alt="Band on stage with a red BHARG title" develop={false} sizes="16vw" /><figcaption>BHARG</figcaption></figure>
+                  <figure><Photo src="interiors/int-p02-02.jpg" alt="Double-height living room with a floating staircase" develop={false} sizes="16vw" /><figcaption>Dream Home Constructions</figcaption></figure>
+                  <figure><Photo src="interiors/int-p07-01.jpg" alt="Dining room with a marble table" develop={false} sizes="16vw" /><figcaption>Interiors</figcaption></figure>
+                </div>
+                <p class="lb-folio">16</p>
+                <i class="lb-shade" aria-hidden="true"></i>
+              </div>
+            </div>
+
+            <!-- leaf 4: portfolio B / R&E + AI -->
+            <div class="lb-leaf" data-i="4">
+              <div class="lb-face lb-face--front lb-page lb-page--right">
+                <p class="lb-run">Portfolio</p>
+                <h2 class="lb-h-serif">Streets & studio</h2>
+                <div class="lb-grid">
+                  <figure><Photo src="photos/20221207-145532.jpg" alt="Metro concourse under a red clock reading 14:55" develop={false} sizes="16vw" /><figcaption>14:55</figcaption></figure>
+                  <figure><Photo src="photos/img-4692-1.jpg" alt="Woman in a black dress and cream trench mid-turn" develop={false} sizes="16vw" /><figcaption>Studio</figcaption></figure>
+                  <figure><Photo src="photos/20230110-224054.jpg" alt="Antique pocket watch on book pages" develop={false} sizes="16vw" /><figcaption>Still life</figcaption></figure>
+                  <figure><Photo src="photos/dsc01061-1.jpg" alt="Paan vendor behind a stall lit with fairy lights" develop={false} sizes="16vw" /><figcaption>Night market</figcaption></figure>
+                </div>
+                <p class="lb-folio">19</p>
+                <i class="lb-shade" aria-hidden="true"></i>
+              </div>
+              <div class="lb-face lb-face--back lb-page lb-page--left">
+                <p class="lb-run">Brands</p>
+                <h2 class="lb-h-cond lb-h-cond--sm">Re-Made2Love</h2>
+                <ul class="lb-quotes"><li>3 artisans. 14 days.</li><li>Conscious doesn’t mean boring.</li><li>Not a bag. A belief.</li></ul>
+                <div class="lb-ai">
+                  <Photo src="ai/model-sheet.jpg" alt="AI model sheet showing one face in many angles" develop={false} sizes="14vw" />
+                  <p><strong>AI Art Direction.</strong> One model sheet, carried across campaigns for The Dress Outlet and KOS Couture. AI-generated, directed and retouched.</p>
+                </div>
+                <p class="lb-folio">20</p>
+                <i class="lb-shade" aria-hidden="true"></i>
+              </div>
+            </div>
+
+            <!-- leaf 5: credits / contact -->
+            <div class="lb-leaf" data-i="5">
+              <div class="lb-face lb-face--front lb-page lb-page--right">
+                <p class="lb-run">Credits</p>
+                <div class="lb-numbers">
+                  {numbers.map((n) => <div><b>{n.value}{n.suffix}</b><span>{n.label}</span></div>)}
+                </div>
+                <ul class="lb-credits">
+                  {recognition.map((r) => <li><strong>{r.what}</strong><span>{r.note}</span></li>)}
+                </ul>
+                <p class="lb-folio">23</p>
+                <i class="lb-shade" aria-hidden="true"></i>
+              </div>
+              <div class="lb-face lb-face--back lb-page lb-page--left lb-contact">
+                <p class="lb-run">Letters</p>
+                <h2 class="lb-h-cond">Write to<br />the editor</h2>
+                <a class="lb-mail" href={`mailto:${profile.email}`}>{profile.email}</a>
+                <p class="lb-links"><a href={profile.instagram.href} target="_blank" rel="noopener noreferrer">{profile.instagram.label}</a> · <a href={profile.linkedin.href} target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
+                <p class="lb-body">Open to senior creative, content and photography roles, relocation, and freelance shoots across India and abroad.</p>
+                <p class="lb-folio">24</p>
+                <i class="lb-shade" aria-hidden="true"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="lb-progress" aria-hidden="true"><span data-page>Cover</span></p>
+    </section>
+    <footer class="lb-foot">Option 2 · Lookbook · A concept for {profile.name}</footer>
+  </main>
+</Concept>
+
+<style is:global>
+  .lb {
+    --paper: #f2ebdd; --ink: #121010; --red: #8e0f17; --desk: #d9cfbe;
+    --cond: 'Big Shoulders Display Variable', 'Arial Narrow', sans-serif;
+    --serif: 'Gloock', Georgia, serif;
+    --mono: 'Martian Mono Variable', ui-monospace, monospace;
+    background: radial-gradient(120% 90% at 50% 40%, #e6ddcd, var(--desk) 60%, #c9bea9);
+    color: var(--ink); font-family: var(--mono);
+  }
+  .lb-desk-note { position: fixed; left: 24px; top: 20px; z-index: 5; font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.6; }
+  .lb-book { position: relative; height: 100dvh; }
+  .lb-stage { position: absolute; inset: 0; display: grid; place-items: center; perspective: 2800px; }
+  .lb-tilt { transform-style: preserve-3d; will-change: transform; }
+  .lb-spread {
+    --sh: min(84dvh, 1060px); --pw: calc(var(--sh) * 0.72);
+    position: relative; width: calc(var(--pw) * 2); height: var(--sh); transform-style: preserve-3d;
+    transform: translateX(-25%);
+  }
+  .lb-spread::after {
+    content: ''; position: absolute; left: 50%; right: 0; bottom: -3%; height: 6%; z-index: -1;
+    background: radial-gradient(50% 50% at 50% 50%, rgba(40, 25, 15, 0.35), transparent 70%); filter: blur(8px);
+  }
+  .lb-base { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; transform: translateZ(-2px); container-type: inline-size; overflow: hidden; background: var(--paper); }
+  .lb-leaf { position: absolute; left: 50%; top: 0; width: 50%; height: 100%; transform-origin: 0% 50%; transform-style: preserve-3d; will-change: transform; }
+  .lb-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; background: var(--paper); container-type: inline-size; }
+  .lb-face--back { transform: rotateY(180deg); }
+  .lb-page { padding: 7cqi 7cqi 9cqi; display: flex; flex-direction: column; gap: 3.2cqi; }
+  .lb-page--right::before, .lb-page--left::before {
+    content: ''; position: absolute; top: 0; bottom: 0; width: 9%; pointer-events: none; z-index: 2;
+  }
+  .lb-page--right::before { left: 0; background: linear-gradient(90deg, rgba(60, 40, 20, 0.22), transparent); }
+  .lb-page--left::before { right: 0; background: linear-gradient(270deg, rgba(60, 40, 20, 0.22), transparent); }
+  .lb-shade { position: absolute; inset: 0; background: #1d140c; opacity: 0; pointer-events: none; z-index: 3; }
+  .lb-bleed { padding: 0; }
+  .lb-bleed .photo, .lb-backcover .photo, .lb-cover .photo { position: absolute; inset: 0; height: 100%; aspect-ratio: auto !important; }
+
+  .lb-run { font: 500 2.1cqi/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.6; }
+  .lb-folio { position: absolute; bottom: 4cqi; font: 500 2.1cqi/1 var(--mono); opacity: 0.6; }
+  .lb-page--right .lb-folio { right: 7cqi; }
+  .lb-page--left .lb-folio { left: 7cqi; }
+  .lb-h-serif { font: 400 9cqi/1.02 var(--serif); letter-spacing: -0.01em; }
+  .lb-h-serif--big { font-size: 11cqi; }
+  .lb-h-cond { font: 900 17cqi/0.84 var(--cond); text-transform: uppercase; letter-spacing: -0.01em; color: var(--red); }
+  .lb-h-cond--sm { font-size: 12cqi; }
+  .lb-deck { font: 400 4.6cqi/1.25 var(--serif); }
+  .lb-body, .lb-cols p, .lb-letter p { font: 400 2.75cqi/1.55 var(--mono); }
+  .lb-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqi; }
+  .lb-drop::first-letter { float: left; font: 400 13cqi/0.8 var(--serif); color: var(--red); padding: 1cqi 1.4cqi 0 0; }
+  .lb-letter { display: grid; gap: 2.4cqi; max-width: 92%; }
+  .lb-sign { margin-top: auto; display: flex; gap: 3cqi; align-items: flex-end; }
+  .lb-sign__img { width: 22cqi; }
+  .lb-sign small { font-size: 2cqi; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; }
+  .lb-serif { font-family: var(--serif); font-size: 4.6cqi; }
+  .lb-stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); }
+  .lb-stats div { padding-top: 2cqi; display: grid; }
+  .lb-stats b { font: 900 12cqi/0.9 var(--cond); }
+  .lb-stats span { font-size: 2.2cqi; text-transform: uppercase; letter-spacing: 0.06em; }
+  .lb-pull { margin-top: auto; font: 400 6.4cqi/1.08 var(--serif); color: var(--red); }
+  .lb-duo { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2.4cqi; }
+  .lb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6cqi; }
+  .lb-grid figure { display: grid; gap: 1cqi; }
+  .lb-grid .photo { aspect-ratio: 4 / 5 !important; }
+  .lb-grid figcaption, .lb-cap { font: 500 2cqi/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  .lb-cap { position: absolute; left: 6cqi; bottom: 5cqi; z-index: 2; color: var(--paper); text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5); }
+  .lb-toc { display: grid; border-top: 2px solid var(--ink); }
+  .lb-toc li { display: grid; grid-template-columns: 9cqi 1fr; gap: 2cqi; padding: 2.2cqi 0; border-bottom: 1px solid rgba(18, 16, 16, 0.2); }
+  .lb-toc b { font: 900 7cqi/0.9 var(--cond); color: var(--red); }
+  .lb-toc strong { display: block; font: 400 4.3cqi/1.1 var(--serif); }
+  .lb-toc em { font-style: normal; font-size: 2.2cqi; opacity: 0.7; }
+  .lb-quotes { display: grid; gap: 1.6cqi; font: 400 6cqi/1.05 var(--serif); }
+  .lb-ai { margin-top: auto; display: grid; grid-template-columns: 30cqi 1fr; gap: 3cqi; align-items: end; font-size: 2.6cqi; line-height: 1.5; }
+  .lb-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqi 4cqi; }
+  .lb-numbers div { border-top: 2px solid var(--ink); padding-top: 1.6cqi; display: grid; }
+  .lb-numbers b { font: 900 15cqi/0.85 var(--cond); color: var(--red); }
+  .lb-numbers span { font-size: 2.3cqi; text-transform: uppercase; letter-spacing: 0.05em; }
+  .lb-credits { display: grid; margin-top: auto; }
+  .lb-credits li { display: grid; gap: 0.6cqi; padding: 1.8cqi 0; border-top: 1px solid rgba(18, 16, 16, 0.2); font-size: 2.4cqi; }
+  .lb-credits strong { font: 400 3.6cqi/1.1 var(--serif); }
+  .lb-mail { font: 400 6cqi/1.1 var(--serif); border-bottom: 2px solid var(--red); align-self: flex-start; }
+  .lb-links { font-size: 2.6cqi; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* cover */
+  .lb-cover { color: var(--paper); }
+  .lb-mast {
+    position: absolute; left: 4cqi; right: 4cqi; top: 3cqi; z-index: 2; display: flex; justify-content: space-between;
+    font: 900 27cqi/0.8 var(--cond); color: var(--red); letter-spacing: -0.02em;
+  }
+  .lb-mast span { display: inline-block; transform-origin: 50% 100%; }
+  .lb-issue { position: absolute; left: 5cqi; top: 26cqi; z-index: 2; font: 500 2.1cqi/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); }
+  .lb-lines { position: absolute; left: 5cqi; bottom: 16cqi; z-index: 2; display: grid; gap: 2.4cqi; max-width: 33cqi; font: 500 2.2cqi/1.35 var(--mono); color: var(--ink); text-transform: uppercase; letter-spacing: 0.02em; }
+  .lb-lines span { display: block; font: 400 4.6cqi/1.05 var(--serif); text-transform: none; letter-spacing: 0; }
+  .lb-lines li:nth-child(odd) span { color: var(--red); }
+  .lb-barcode { width: 22cqi; fill: var(--ink); }
+  .lb-barcode text { font: 500 4px var(--mono); }
+  .lb-barcode--cover { position: absolute; right: 5cqi; bottom: 5cqi; z-index: 2; background: var(--paper); padding: 1.2cqi; box-sizing: content-box; }
+  .lb-glare {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.9;
+    background: radial-gradient(40% 32% at var(--gx, 30%) var(--gy, 20%), rgba(255, 255, 255, 0.85), transparent 70%);
+  }
+  .lb-backcover__copy { position: absolute; left: 6cqi; right: 6cqi; bottom: 6cqi; z-index: 2; display: grid; gap: 2cqi; color: var(--paper); }
+  .lb-backcover__copy .lb-serif { font-size: 8cqi; line-height: 1; }
+  .lb-backcover .lb-barcode { background: var(--paper); padding: 1.2cqi; box-sizing: content-box; }
+  .lb-kicker { font: 500 2.2cqi/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  .lb-progress { position: absolute; right: 24px; top: 20px; font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.6; }
+  .lb-foot { padding: 30vh 24px 90px; text-align: center; font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.55; }
+
+  /* phones: the issue reads as a stack of pages */
+  @media (max-width: 860px) {
+    .lb-book { height: auto; padding: 70px 14px 0; }
+    .lb-stage { position: relative; display: block; perspective: 1400px; }
+    .lb-tilt { width: 100%; transform: none !important; }
+    .lb-spread { width: 100%; height: auto; transform: none !important; display: grid; gap: 18px; }
+    .lb-spread::after { display: none; }
+    .lb-base { position: relative; left: 0; width: 100%; aspect-ratio: 0.72; order: 99; }
+    .lb-leaf { position: relative; left: 0; width: 100%; height: auto; transform: none !important; display: grid; gap: 18px; }
+    .lb-face { position: relative; inset: auto; aspect-ratio: 0.72; transform: none !important; backface-visibility: visible; }
+    .lb-progress, .lb-desk-note { display: none; }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, markReady, reduced, finePointer } from '../../scripts/core';
+
+  const book = document.querySelector<HTMLElement>('.lb-book')!;
+  const spread = book.querySelector<HTMLElement>('.lb-spread')!;
+  const tilt = book.querySelector<HTMLElement>('.lb-tilt')!;
+  const cover = book.querySelector<HTMLElement>('.lb-cover')!;
+  const leaves = [...book.querySelectorAll<HTMLElement>('.lb-leaf')];
+  const label = book.querySelector<HTMLElement>('[data-page]')!;
+  const names = ['Cover', 'Contents', 'Addicted Bespoken', 'The 1930’s Massacre', 'Portfolio', 'Brands', 'Credits', 'Back cover'];
+  const desktop = matchMedia('(min-width: 861px)').matches;
+  const N = leaves.length;
+
+  // press-printed masthead: each letter is struck onto the cover
+  const intro = gsap.timeline({ paused: true });
+  intro
+    .from('.lb-mast span', { yPercent: -60, scaleY: 1.5, opacity: 0, filter: 'blur(10px)', stagger: 0.07, duration: 0.9, ease: 'power4.out', clearProps: 'filter' })
+    .from('.lb-cover .photo img', { scale: 1.18, filter: 'brightness(1.6) saturate(0)', duration: 2.2, ease: 'expo', clearProps: 'filter' }, 0)
+    .from('.lb-issue', { opacity: 0, y: 10, duration: 0.8 }, 0.5)
+    .from('.lb-lines li', { opacity: 0, x: -30, stagger: 0.1, duration: 1 }, 0.6)
+    .from('.lb-barcode--cover', { opacity: 0, y: 20, duration: 0.8 }, 0.9);
+  if (desktop && !reduced) {
+    intro.from(tilt, { rotateX: 24, rotateY: -14, y: 120, scale: 0.86, duration: 2.2, ease: 'expo' }, 0);
+  }
+  document.fonts.ready.then(() => { reduced ? intro.progress(1) : intro.play(); markReady(); });
+
+  if (desktop) {
+    // the cover tilts in your hands, glossy glare follows the light
+    let turning = 0;
+    const rx = gsap.quickTo(tilt, 'rotationX', { duration: 0.8, ease: 'power3' });
+    const ry = gsap.quickTo(tilt, 'rotationY', { duration: 0.8, ease: 'power3' });
+    if (finePointer && !reduced) {
+      addEventListener('pointermove', (e) => {
+        const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+        const k = Math.max(0, 1 - turning * 4);
+        rx(-ny * 10 * k); ry(nx * 14 * k);
+        const r = cover.getBoundingClientRect();
+        cover.style.setProperty('--gx', `${((e.clientX - r.left) / r.width) * 100}%`);
+        cover.style.setProperty('--gy', `${((e.clientY - r.top) / r.height) * 100}%`);
+      });
+    }
+
+    const ease = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2;
+    const render = (p: number) => {
+      turning = p;
+      const f = p * N;
+      leaves.forEach((leaf, i) => {
+        const t = gsap.utils.clamp(0, 1, f - i);
+        const e = ease(t);
+        // explicit depth per leaf: coplanar pages would z-fight inside preserve-3d
+        const depth = t < 0.5 ? (N - i) * 0.8 : (i + 1) * 0.8;
+        leaf.style.transform = `translateZ(${depth.toFixed(1)}px) rotateY(${(-180 * e).toFixed(2)}deg)`;
+        leaf.style.zIndex = String(t < 0.5 ? N - i + 1 : N + i + 2);
+        const [front, back] = leaf.querySelectorAll<HTMLElement>('.lb-face > .lb-shade');
+        if (front) front.style.opacity = (e * 0.55).toFixed(3);
+        if (back) back.style.opacity = ((1 - e) * 0.55).toFixed(3);
+      });
+      // closed magazine sits centred; the spread centres itself as the cover opens
+      const open = gsap.utils.clamp(0, 1, f);
+      spread.style.transform = `translateX(${(-25 * (1 - ease(open))).toFixed(2)}%)`;
+      label.textContent = names[Math.min(names.length - 1, Math.round(f + 0.001))];
+    };
+    render(0);
+    if (!reduced) {
+      ScrollTrigger.create({
+        trigger: book, start: 'top top', end: () => `+=${innerHeight * N * 0.9}`, pin: true, scrub: 0.9,
+        snap: { snapTo: 1 / N, duration: { min: 0.3, max: 0.9 }, ease: 'power2.inOut', delay: 0.05 },
+        onUpdate: (self) => render(self.progress),
+      });
+    }
+  } else if (!reduced) {
+    gsap.utils.toArray<HTMLElement>('.lb-face, .lb-base').forEach((face) =>
+      gsap.from(face, { rotateY: -55, transformOrigin: '0% 50%', opacity: 0, duration: 1.2, ease: 'expo', scrollTrigger: { trigger: face, start: 'top 88%', once: true } }));
+  }
+</script>

@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Underexposed · Tanishq Sood" description="This frame didn’t develop." exposure="ISO 100 | f/22 | 1/8000">
+  <section class="nf" data-exposure="ISO 100 | f/22 | 1/8000">
+    <p class="mono dim">Error 404 · Frame not found</p>
+    <h1 class="display nf__title">Under&shy;exposed.</h1>
+    <p class="body-copy">Nothing landed on this frame. Fire the flash, or head back to the contact sheet.</p>
+    <div class="nf__actions">
+      <button type="button" class="btn nf__flash"><span class="btn__dot"></span>Fire the flash</button>
+      <a class="btn" href="/">Contact sheet</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { min-height: 100dvh; display: grid; align-content: center; gap: 1.6rem; padding: calc(var(--nav-h) + 2rem) var(--gutter) 4rem; }
+  .nf__title { font-size: var(--fs-mega); font-stretch: 100%; color: #1f1c19; transition: color 0.2s; }
+  .nf.is-lit .nf__title { color: var(--paper); }
+  .nf__actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+</style>
+
+<script>
+  import { strobe } from '../scripts/core';
+  const nf = document.querySelector<HTMLElement>('.nf');
+  document.querySelector('.nf__flash')?.addEventListener('click', () => {
+    strobe(1);
+    nf?.classList.add('is-lit');
+  });
+</script>

@@ -1,0 +1,333 @@
+---
+import '@fontsource-variable/bricolage-grotesque/wdth';
+import Concept from '../../layouts/Concept.astro';
+import { getImage } from 'astro:assets';
+import { img } from '../../lib/img';
+import { profile } from '../../data/site';
+
+type R = { slug: string; title: string; role: string; years: string; tags: string[]; hook: string; video?: string; photo?: string; note?: string };
+const reels: R[] = [
+  { slug: 'addicted-bespoken', title: 'Addicted Bespoken', role: 'Creative Head & Lead Photographer', years: '2023 – 2025', tags: ['Direction', 'Photography', 'Strategy'], hook: 'If your style feels boring, watch this.', video: 'shoot-set-design', note: '60 to 70% engagement lift in six months' },
+  { slug: 'the-1930s-massacre', title: 'The 1930’s Massacre', role: 'Concept, direction, photo & video', years: '2024', tags: ['Film', 'Photography'], hook: 'Step back in time.', video: '1930s-step-back' },
+  { slug: 'addicted-bespoken', title: 'Behind the craft', role: 'BTS reel · Addicted Bespoken', years: '2024', tags: ['Film', 'Edit'], hook: 'Shh… let the stitches speak.', video: 'bts-stitches-speak' },
+  { slug: 're-made2love', title: 'Re-Made2Love', role: 'One-person creative team', years: '2025 – now', tags: ['Brand', 'Kickstarter'], hook: 'Not a bag. A belief.', video: 're-camera-bag' },
+  { slug: 'ai-art-direction', title: 'AI Art Direction', role: 'Creative Director, Webvory', years: '2026', tags: ['AI-generated', 'Direction'], hook: 'Make your wedding look as memorable as your love story.', video: 'ai-paris-ad', note: 'AI-generated under direction' },
+  { slug: 'portraits-fashion', title: 'Portraits & Fashion', role: 'Photographer', years: '2020 – now', tags: ['Photography'], hook: 'POV: You want to stand out without trying too hard.', photo: 'photos/img-4692-1.jpg' },
+  { slug: 'live', title: 'Live', role: 'Concert photographer', years: '2023 – 2024', tags: ['Photography'], hook: 'The detail you didn’t notice until now.', photo: 'photos/20240921-212116-1.jpg' },
+];
+const media = await Promise.all(
+  reels.map(async (r) => {
+    if (r.video) return { poster: `/media/${r.video}.jpg`, video: `/media/${r.video}.mp4` };
+    const im = await getImage({ src: img(r.photo!), width: 900, format: 'webp' });
+    return { poster: im.src, video: '' };
+  }),
+);
+const steps = [
+  ['Identify', 'Find the emotion or identity angle: what does the audience want to believe about themselves?'],
+  ['Hook bank', 'Write three to five strong hooks. Test identity, pain point, aspiration and social proof.'],
+  ['Build for motion', 'Short sequences with movement and state change, native to reel consumption.'],
+  ['Narrative arc', 'Problem, solution, payoff. Every piece of content hits all three beats.'],
+  ['A/B test', 'Isolate pace, hook, CTA and visual style. Track retention, not just views.'],
+  ['Rebuild', 'Analyse drop-off, find the winning structure, rebuild with fresh creative.'],
+];
+const wave = Array.from({ length: 140 }, (_, i) => 18 + Math.round(Math.abs(Math.sin(i * 0.37) * Math.cos(i * 0.11)) * 70));
+---
+<Concept title="Reel · Tanishq Sood" description="Option 3: Tanishq Sood's portfolio as vertical cinema." slug="reel" theme="#0a0a0a">
+  <main class="rl">
+    <section class="rl-stage" aria-label="Reels">
+      <div class="rl-ambient" aria-hidden="true"><img data-amb="a" alt="" /><img data-amb="b" alt="" /></div>
+      <header class="rl-top">
+        <span class="rl-rec"><i></i>Rec <b data-tc>00:00:00:00</b></span>
+        <span class="rl-who">{profile.name} · Creative Director</span>
+        <span class="rl-count"><b data-n>01</b> / {String(reels.length).padStart(2, '0')}</span>
+      </header>
+
+      <aside class="rl-hooks" aria-label="Hook bank">
+        <p class="rl-label">Hook bank</p>
+        <ol>{reels.map((r, i) => <li><button type="button" data-goto={i}><span>{String(i + 1).padStart(2, '0')}</span>{r.hook}</button></li>)}</ol>
+      </aside>
+
+      <div class="rl-frame">
+        <div class="rl-bars" aria-hidden="true">{reels.map(() => <i><b></b></i>)}</div>
+        {reels.map((r, i) => (
+          <div class="rl-media" data-i={i}>
+            {r.video ? (
+              <video muted loop playsinline preload={i === 0 ? 'auto' : 'none'} poster={media[i].poster} aria-label={`${r.title} reel`}>
+                <source src={media[i].video} type="video/mp4" />
+              </video>
+            ) : (
+              <img src={media[i].poster} alt={r.title} loading={i < 2 ? 'eager' : 'lazy'} />
+            )}
+          </div>
+        ))}
+        <p class="rl-caption" aria-live="polite"></p>
+        <i class="rl-flash" aria-hidden="true"></i>
+      </div>
+
+      <aside class="rl-meta">
+        {reels.map((r, i) => (
+          <div class="rl-info" data-i={i}>
+            <p class="rl-label">{r.years}</p>
+            <h2>{r.title}</h2>
+            <p class="rl-role">{r.role}</p>
+            <ul class="rl-tags">{r.tags.map((t) => <li>{t}</li>)}</ul>
+            {r.note && <p class="rl-note">{r.note}</p>}
+            <a class="rl-open" href={`/work/${r.slug}`}>Open the case ↗</a>
+          </div>
+        ))}
+      </aside>
+      <script type="application/json" id="rl-data" set:html={JSON.stringify(reels.map((r, i) => ({ hook: r.hook, poster: media[i].poster })))} />
+    </section>
+
+    <section class="rl-edit" aria-labelledby="rl-edit-title">
+      <div class="rl-edit__pin">
+        <header class="rl-edit__head">
+          <h2 id="rl-edit-title">How a reel gets made</h2>
+          <p class="rl-label">Tanishq’s ad framework · six steps from insight to iteration</p>
+        </header>
+        <div class="rl-monitor">
+          <p class="rl-label">Program · <b data-step-n>01</b></p>
+          {steps.map(([t, d], i) => <div class="rl-step" data-i={i}><h3>{t}</h3><p>{d}</p></div>)}
+          <p class="rl-tc2" data-tc2>00:00:00:00</p>
+        </div>
+        <div class="rl-timeline" aria-hidden="true">
+          <div class="rl-track"><span class="rl-tlabel">V2</span>{steps.map((_, i) => i % 3 === 1 && <i class="rl-clip rl-clip--alt" style={`left:${i * 16 + 2}%;width:14%`}>{steps[i][0]}</i>)}</div>
+          <div class="rl-track"><span class="rl-tlabel">V1</span>{steps.map((_, i) => i % 3 !== 1 && <i class="rl-clip" style={`left:${i * 16 + 2}%;width:14%`}>{steps[i][0]}</i>)}</div>
+          <div class="rl-track rl-track--audio"><span class="rl-tlabel">A1</span><svg viewBox="0 0 140 100" preserveAspectRatio="none">{wave.map((h, i) => <rect x={i} y={(100 - h) / 2} width="0.6" height={h} />)}</svg></div>
+          <i class="rl-playhead"><b></b></i>
+        </div>
+      </div>
+    </section>
+
+    <section class="rl-end">
+      <p class="rl-label">End card</p>
+      <h2>Let’s make the next one.</h2>
+      <a class="rl-mail" href={`mailto:${profile.email}`}>{profile.email}</a>
+      <p class="rl-links"><a href={profile.instagram.href} target="_blank" rel="noopener noreferrer">{profile.instagram.label}</a><a href={profile.linkedin.href} target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
+    </section>
+  </main>
+</Concept>
+
+<style is:global>
+  .rl {
+    --bg: #0a0a0a; --fg: #f5f3ee; --dim: rgba(245, 243, 238, 0.58); --hot: #ff4d1f;
+    --sans: 'Bricolage Grotesque Variable', 'Helvetica Neue', Arial, sans-serif;
+    --mono: 'Martian Mono Variable', ui-monospace, monospace;
+    background: var(--bg); color: var(--fg); font-family: var(--sans);
+  }
+  .rl-label { font: 500 11px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+  .rl-stage {
+    position: relative; height: 100dvh; overflow: hidden;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: clamp(1.5rem, 4vw, 4rem);
+    padding: 70px clamp(1rem, 3vw, 3rem) 64px;
+  }
+  .rl-ambient { position: absolute; inset: -10%; z-index: 0; }
+  .rl-ambient img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(70px) saturate(1.4) brightness(0.55); opacity: 0; transition: opacity 0.9s ease; }
+  .rl-ambient img.is-on { opacity: 1; }
+  .rl-top {
+    position: absolute; left: clamp(1rem, 3vw, 3rem); right: clamp(1rem, 3vw, 3rem); top: 22px; z-index: 3;
+    display: flex; justify-content: space-between; font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .rl-rec { display: inline-flex; align-items: center; gap: 8px; }
+  .rl-rec i { width: 9px; height: 9px; border-radius: 50%; background: var(--hot); animation: rlrec 1.2s steps(2) infinite; }
+  @keyframes rlrec { 50% { opacity: 0.2; } }
+  .rl-rec b, .rl-count b { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  .rl-hooks { position: relative; z-index: 2; align-self: center; max-width: 340px; display: grid; gap: 1.2rem; }
+  .rl-hooks ol { display: grid; gap: 0.4rem; }
+  .rl-hooks button { display: grid; grid-template-columns: 2.4rem 1fr; text-align: left; gap: 0.4rem; padding: 0.5rem 0; font: 500 clamp(0.9rem, 1.1vw, 1.05rem)/1.3 var(--sans); color: var(--dim); transition: color 0.4s; }
+  .rl-hooks button span { font: 500 11px/1.9 var(--mono); }
+  .rl-hooks li.is-on button { color: var(--fg); }
+  .rl-hooks li.is-on button span { color: var(--hot); }
+
+  .rl-frame {
+    position: relative; z-index: 2; height: min(82dvh, 900px); aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden;
+    background: #111; box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+  .rl-media { position: absolute; inset: 0; opacity: 0; will-change: transform, opacity, filter; }
+  .rl-media.is-on { opacity: 1; }
+  .rl-media img, .rl-media video { width: 100%; height: 100%; object-fit: cover; }
+  .rl-bars { position: absolute; left: 12px; right: 12px; top: 12px; z-index: 3; display: flex; gap: 4px; }
+  .rl-bars i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.3); overflow: hidden; }
+  .rl-bars b { display: block; height: 100%; width: 100%; background: #fff; transform-origin: 0 50%; transform: scaleX(0); }
+  .rl-caption {
+    position: absolute; left: 7%; right: 7%; bottom: 13%; z-index: 3; text-align: center;
+    font: 800 clamp(1.25rem, 2.4vh, 1.9rem)/1.25 var(--sans); font-stretch: 85%; letter-spacing: -0.01em;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.55);
+  }
+  .rl-caption .w { display: inline-block; opacity: 0.35; padding: 0 0.12em; border-radius: 6px; transition: opacity 0.2s, background-color 0.2s; }
+  .rl-caption .w.on { opacity: 1; }
+  .rl-caption .w.now { background: var(--hot); color: #fff; text-shadow: none; }
+  .rl-flash { position: absolute; inset: 0; z-index: 4; background: #fff; opacity: 0; pointer-events: none; }
+
+  .rl-meta { position: relative; z-index: 2; align-self: end; min-height: 50%; }
+  .rl-info { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 1rem; opacity: 0; transform: translateY(20px); transition: opacity 0.5s, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none; }
+  .rl-info.is-on { opacity: 1; transform: none; pointer-events: auto; }
+  .rl-info h2 { font: 800 clamp(2.2rem, 4.4vw, 4.6rem)/0.9 var(--sans); font-stretch: 75%; letter-spacing: -0.03em; text-transform: uppercase; }
+  .rl-role { font-size: 1.05rem; color: var(--dim); }
+  .rl-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .rl-tags li { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 0.55rem 0.7rem; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; }
+  .rl-note { font: 500 12px/1.4 var(--mono); color: var(--hot); text-transform: uppercase; letter-spacing: 0.05em; }
+  .rl-open { justify-self: start; font-weight: 700; border-bottom: 2px solid var(--hot); padding-bottom: 2px; }
+
+  /* the edit */
+  .rl-edit { position: relative; }
+  .rl-edit__pin { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; gap: 2rem; padding: 90px clamp(1rem, 3vw, 3rem) 80px; }
+  .rl-edit__head h2 { font: 800 clamp(2.6rem, 6vw, 6.4rem)/0.9 var(--sans); font-stretch: 75%; letter-spacing: -0.03em; text-transform: uppercase; }
+  .rl-monitor { position: relative; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; background: #0f0f0f; padding: 1.6rem; min-height: 34vh; overflow: hidden; }
+  .rl-step { position: absolute; left: 1.6rem; right: 1.6rem; top: 3.6rem; opacity: 0; transform: translateY(16px); transition: opacity 0.4s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+  .rl-step.is-on { opacity: 1; transform: none; }
+  .rl-step h3 { font: 800 clamp(2rem, 5vw, 5rem)/0.95 var(--sans); font-stretch: 80%; color: var(--hot); text-transform: uppercase; }
+  .rl-step p { margin-top: 1rem; max-width: 52ch; font-size: clamp(1rem, 1.4vw, 1.3rem); color: var(--dim); }
+  .rl-tc2 { position: absolute; right: 1.6rem; bottom: 1.2rem; font: 500 12px/1 var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+  .rl-timeline { position: relative; display: grid; gap: 6px; padding-left: 44px; }
+  .rl-track { position: relative; height: 44px; background: #151515; border-radius: 6px; }
+  .rl-track--audio { height: 54px; }
+  .rl-track--audio svg { position: absolute; inset: 6px 0; width: 100%; height: calc(100% - 12px); fill: rgba(255, 77, 31, 0.55); }
+  .rl-tlabel { position: absolute; left: -44px; top: 50%; transform: translateY(-50%); font: 500 11px/1 var(--mono); color: var(--dim); }
+  .rl-clip { position: absolute; top: 5px; bottom: 5px; border-radius: 5px; background: #2c2c2c; border: 1px solid rgba(255, 255, 255, 0.12); font: 500 11px/34px var(--mono); font-style: normal; padding: 0 0.6rem; overflow: hidden; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.05em; transition: background 0.3s, color 0.3s; }
+  .rl-clip--alt { background: #232323; }
+  .rl-clip.is-hit { background: var(--hot); color: #fff; }
+  .rl-playhead { position: absolute; top: -10px; bottom: -6px; left: 44px; width: 2px; background: var(--fg); }
+  .rl-playhead b { position: absolute; top: 0; left: -6px; width: 14px; height: 10px; background: var(--fg); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+
+  .rl-end { min-height: 90dvh; display: grid; align-content: center; justify-items: start; gap: 1.6rem; padding: 0 clamp(1rem, 3vw, 3rem) 120px; }
+  .rl-end h2 { font: 800 clamp(3rem, 11vw, 12rem)/0.86 var(--sans); font-stretch: 75%; letter-spacing: -0.04em; text-transform: uppercase; }
+  .rl-mail { font: 700 clamp(1.3rem, 2.6vw, 2.6rem)/1.1 var(--sans); border-bottom: 3px solid var(--hot); }
+  .rl-links { display: flex; gap: 1.6rem; font: 500 12px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  @media (max-width: 960px) {
+    .rl-stage { grid-template-columns: 1fr; justify-items: center; gap: 1rem; padding-top: 58px; }
+    .rl-hooks { display: none; }
+    .rl-frame { height: min(70dvh, 760px); }
+    .rl-meta { position: absolute; left: 1rem; right: 1rem; bottom: 70px; min-height: 0; pointer-events: none; }
+    .rl-info { text-shadow: 0 2px 20px rgba(0,0,0,0.6); }
+    .rl-info h2 { font-size: 2rem; }
+    .rl-info .rl-tags, .rl-info .rl-role, .rl-info .rl-label, .rl-info .rl-note, .rl-who { display: none; }
+    .rl-caption { bottom: 27%; }
+    .rl-timeline { padding-left: 34px; }
+    .rl-clip { font-size: 9px; padding: 0 0.3rem; }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, markReady, reduced } from '../../scripts/core';
+
+  type D = { hook: string; poster: string };
+  const data = JSON.parse(document.getElementById('rl-data')!.textContent || '[]') as D[];
+  const stage = document.querySelector<HTMLElement>('.rl-stage')!;
+  const medias = [...stage.querySelectorAll<HTMLElement>('.rl-media')];
+  const infos = [...stage.querySelectorAll<HTMLElement>('.rl-info')];
+  const hooks = [...stage.querySelectorAll<HTMLLIElement>('.rl-hooks li')];
+  const bars = [...stage.querySelectorAll<HTMLElement>('.rl-bars b')];
+  const caption = stage.querySelector<HTMLElement>('.rl-caption')!;
+  const flash = stage.querySelector<HTMLElement>('.rl-flash')!;
+  const ambA = stage.querySelector<HTMLImageElement>('[data-amb="a"]')!;
+  const ambB = stage.querySelector<HTMLImageElement>('[data-amb="b"]')!;
+  const tc = stage.querySelector<HTMLElement>('[data-tc]')!;
+  const nEl = stage.querySelector<HTMLElement>('[data-n]')!;
+  const R = medias.length;
+  let current = -1;
+  let ambFlip = false;
+  let words: HTMLElement[] = [];
+
+  const setCaption = (text: string) => {
+    caption.innerHTML = text.split(' ').map((w) => `<span class="w">${w}</span>`).join(' ');
+    words = [...caption.querySelectorAll<HTMLElement>('.w')];
+  };
+
+  function cut(i: number, dir: number) {
+    if (i === current) return;
+    const prev = medias[current];
+    const next = medias[i];
+    current = i;
+    nEl.textContent = String(i + 1).padStart(2, '0');
+    infos.forEach((el, k) => el.classList.toggle('is-on', k === i));
+    hooks.forEach((el, k) => el.classList.toggle('is-on', k === i));
+    setCaption(data[i].hook);
+    // ambient light from the frame bleeds into the room
+    const amb = ambFlip ? ambA : ambB;
+    const old = ambFlip ? ambB : ambA;
+    amb.src = data[i].poster;
+    amb.classList.add('is-on'); old.classList.remove('is-on');
+    ambFlip = !ambFlip;
+    medias.forEach((m) => { const v = m.querySelector('video'); if (v && m !== next) v.pause(); });
+    const v = next.querySelector('video');
+    if (v && !reduced) v.play().catch(() => {});
+    if (reduced || !prev) {
+      medias.forEach((m) => m.classList.toggle('is-on', m === next));
+      return;
+    }
+    // whip pan: motion blur out, flash frame, blur in from the other side
+    next.classList.add('is-on');
+    gsap.timeline()
+      .fromTo(prev, { xPercent: 0, filter: 'blur(0px)' }, { xPercent: -45 * dir, filter: 'blur(24px)', opacity: 0, duration: 0.42, ease: 'power3.in' }, 0)
+      .fromTo(next, { xPercent: 45 * dir, filter: 'blur(24px)', opacity: 0 }, { xPercent: 0, filter: 'blur(0px)', opacity: 1, duration: 0.55, ease: 'expo', clearProps: 'filter' }, 0.28)
+      .fromTo(flash, { opacity: 0.85 }, { opacity: 0, duration: 0.25, ease: 'power2.out' }, 0.3)
+      .add(() => prev.classList.remove('is-on'))
+      .set(prev, { clearProps: 'all' });
+  }
+
+  function local(p: number, i: number) {
+    bars.forEach((b, k) => gsap.set(b, { scaleX: k < i ? 1 : k > i ? 0 : p }));
+    const n = words.length;
+    const lit = Math.floor(gsap.utils.clamp(0, 1, p / 0.75) * n);
+    words.forEach((w, k) => { w.classList.toggle('on', k < lit); w.classList.toggle('now', k === lit - 1 && p < 0.97); });
+    const img = medias[i].querySelector('img');
+    if (img && !reduced) gsap.set(img, { scale: 1 + p * 0.12 });
+    const total = (i + p) * 6.4;
+    const f = Math.floor((total % 1) * 25);
+    tc.textContent = `00:00:${String(Math.floor(total)).padStart(2, '0')}:${String(f).padStart(2, '0')}`;
+  }
+
+  cut(0, 1);
+  local(0, 0);
+  let lastIndex = 0;
+  const st = ScrollTrigger.create({
+    trigger: stage, start: 'top top', end: () => `+=${innerHeight * R}`, pin: true, scrub: true,
+    snap: reduced ? undefined : { snapTo: (v) => (Math.round(v * R - 0.5) + 0.5) / R, duration: { min: 0.2, max: 0.6 }, delay: 0.08 },
+    onUpdate: (self) => {
+      const f = self.progress * R;
+      const i = Math.min(R - 1, Math.floor(f));
+      if (i !== lastIndex) { cut(i, i > lastIndex ? 1 : -1); lastIndex = i; }
+      local(gsap.utils.clamp(0, 1, f - i), i);
+    },
+  });
+  stage.querySelectorAll<HTMLButtonElement>('[data-goto]').forEach((b) => b.addEventListener('click', () => {
+    const i = Number(b.dataset.goto);
+    const y = st.start + ((i + 0.5) / R) * (st.end - st.start);
+    window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
+  }));
+
+  // the edit: a playhead scrubbed by scroll across the framework
+  const edit = document.querySelector<HTMLElement>('.rl-edit')!;
+  const head = edit.querySelector<HTMLElement>('.rl-playhead')!;
+  const timeline = edit.querySelector<HTMLElement>('.rl-timeline')!;
+  const clips = [...edit.querySelectorAll<HTMLElement>('.rl-clip')];
+  const stepEls = [...edit.querySelectorAll<HTMLElement>('.rl-step')];
+  const stepN = edit.querySelector<HTMLElement>('[data-step-n]')!;
+  const tc2 = edit.querySelector<HTMLElement>('[data-tc2]')!;
+  const paintEdit = (p: number) => {
+    const w = timeline.clientWidth - 44;
+    head.style.transform = `translateX(${(p * w).toFixed(1)}px)`;
+    const pos = p * 100;
+    const k = Math.min(5, Math.max(0, Math.floor((pos - 2) / 16)));
+    stepEls.forEach((s, i) => s.classList.toggle('is-on', i === k));
+    stepN.textContent = String(k + 1).padStart(2, '0');
+    clips.forEach((c) => { const l = parseFloat(c.style.left); c.classList.toggle('is-hit', pos >= l && pos <= l + 14); });
+    const secs = p * 38;
+    tc2.textContent = `00:00:${String(Math.floor(secs)).padStart(2, '0')}:${String(Math.floor((secs % 1) * 25)).padStart(2, '0')}`;
+  };
+  paintEdit(0);
+  ScrollTrigger.create({
+    trigger: edit, start: 'top top', end: () => `+=${innerHeight * 2.4}`, pin: edit.querySelector('.rl-edit__pin'), scrub: 0.6,
+    onUpdate: (self) => paintEdit(self.progress),
+  });
+
+  if (!reduced) {
+    gsap.from('.rl-frame', { scale: 0.86, opacity: 0, filter: 'blur(20px)', duration: 1.6, ease: 'expo', clearProps: 'filter' });
+    gsap.from('.rl-hooks li, .rl-top > *', { opacity: 0, y: 14, stagger: 0.05, duration: 1, delay: 0.3 });
+    gsap.from('.rl-end h2', { yPercent: 40, opacity: 0, duration: 1.4, ease: 'expo', scrollTrigger: { trigger: '.rl-end', start: 'top 70%', once: true } });
+  }
+  markReady();
+</script>

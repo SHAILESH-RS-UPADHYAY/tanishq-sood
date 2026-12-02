@@ -1,0 +1,277 @@
+---
+import '@fontsource-variable/anybody/wdth';
+import Concept from '../../layouts/Concept.astro';
+import Photo from '../../components/Photo.astro';
+import { profile, numbers } from '../../data/site';
+
+type E = { year: string; when: string; title: string; role: string; img: string; alt: string; ai?: boolean };
+const entries: E[] = [
+  { year: '2020', when: 'Dec 2020', title: 'Freelance begins', role: 'Fashion, portrait, conceptual', img: 'photos/20201201-190732.jpg', alt: 'Flat lay of a book, pocket watch and roses on red planks' },
+  { year: '2022', when: '2022–23', title: 'Editorial features', role: 'Christ University · Enactus · CU', img: 'photos/20220502-214453.jpg', alt: 'Poem on a mauve wall with dried flower shadows' },
+  { year: '2023', when: 'Apr 2023', title: 'Czetan, live', role: 'Concert photography', img: 'photos/20230408-210053.jpg', alt: 'Crowd under red stage beams at a Czetan show' },
+  { year: '2023', when: 'Oct 2023', title: 'Jr. Photographer', role: 'High Heads Pvt. Ltd.', img: 'photos/8-2.jpg', alt: 'Western suit, hat and guitar in a dark studio' },
+  { year: '2024', when: 'Apr 2024', title: 'Sr. Photographer', role: 'Addicted Bespoken · Saleberate', img: 'photos/2-3.jpg', alt: 'Cream studded western suit mid-stride' },
+  { year: '2024', when: 'Aug 2024', title: 'The 1930’s Massacre', role: 'Concept, direction, photo & video', img: 'pdf/p17-04.jpg', alt: 'Man in a tailcoat and bowler hat in profile' },
+  { year: '2024', when: 'Aug–Nov 2024', title: 'Footwear launch', role: 'Concept to web page, solo', img: 'pdf/p16-05.jpg', alt: 'Embroidered skull and rose cowboy boots' },
+  { year: '2024', when: 'Sep 2024', title: 'Jameson Connects', role: 'Live', img: 'photos/20240921-212116-1.jpg', alt: 'Rapper on stage in purple smoke' },
+  { year: '2024', when: 'Dec 2024', title: 'Creative Head', role: 'Team of 4–6', img: 'photos/5-1.jpg', alt: 'White suit painted with bats and a tree, back view' },
+  { year: '2025', when: 'Sep 2025', title: 'Re-Made2Love', role: 'One-person creative team', img: 'design/30-march-story.jpg', alt: 'This or That story for an olive camera bag' },
+  { year: '2025', when: '2025', title: 'Saleberate', role: 'Catalogue & lifestyle', img: 'pdf/p13-02.jpg', alt: 'Hands slicing red cabbage on a wooden board' },
+  { year: '2026', when: 'Apr 2026', title: 'Creative Director', role: 'Webvory · TDO & KOS Couture', img: 'ai/vintage-red-velvet.jpg', alt: 'AI-generated campaign image in red velvet', ai: true },
+];
+const years = ['2020', '2021', '2022', '2023', '2024', '2025', '2026'];
+const disc = ['Photography', 'Direction', 'Strategy', 'Film', 'AI', 'Design'];
+const letters = (s: string) => s.split('').map((c) => (c === ' ' ? ' ' : c));
+---
+<Concept title="Field Notes · Tanishq Sood" description="Option 5: Tanishq Sood's portfolio as a Swiss field journal." slug="field-notes" theme="#e4fb5c">
+  <main class="fn">
+    <header class="fn-top">
+      <span>Tanishq Sood</span>
+      <span>Field notes · 2020–2026</span>
+      <span>{profile.coords} · <b data-clock>--:--</b> IST</span>
+    </header>
+
+    <section class="fn-hero" aria-labelledby="fn-name">
+      <h1 id="fn-name" class="fn-name" aria-label={profile.name}>
+        <span class="fn-line">{letters('TANISHQ').map((l) => <span class="fn-l">{l}</span>)}</span>
+        <span class="fn-line fn-line--b">{letters('SOOD').map((l) => <span class="fn-l">{l}</span>)}<span class="fn-tag">{profile.roles.join(' · ')}</span></span>
+      </h1>
+      <div class="fn-notes">
+        <p><b>Note 001</b> I started as a photographer obsessed with light.</p>
+        <p><b>Note 002</b> Built on instinct. Informed by data.</p>
+        <p><b>Note 003</b> Scroll: the tape runs from 2020 to now.</p>
+      </div>
+    </section>
+
+    <section class="fn-tape" aria-label="Timeline 2020 to 2026">
+      <div class="fn-tape__pin">
+        <i class="fn-needle" aria-hidden="true"><b></b></i>
+        <div class="fn-track">
+          {years.map((y) => (
+            <div class="fn-year">
+              <span class="fn-year__n" aria-hidden="true">{y}</span>
+              <div class="fn-entries">
+                {entries.filter((e) => e.year === y).map((e) => (
+                  <article class="fn-entry">
+                    <Photo src={e.img} alt={e.alt} develop={false} ratio="4 / 5" sizes="22vw" />
+                    <p class="fn-when">{e.when}{e.ai && ' · AI-generated'}</p>
+                    <h3>{e.title}</h3>
+                    <p class="fn-role">{e.role}</p>
+                    <span class="fn-stamp" aria-hidden="true">Filed<br /><small>{e.when}</small></span>
+                  </article>
+                ))}
+                {!entries.some((e) => e.year === y) && <p class="fn-quiet">Quiet year. Shooting, learning, B.Sc. Animation, VFX & Gaming.</p>}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="fn-wave" aria-label="Disciplines">
+      <div class="fn-wave__track" aria-hidden="true">
+        {[0, 1].map(() => disc.map((d) => <span class="fn-word">{letters(d).map((l) => <span class="fn-wl">{l}</span>)}<i>✶</i></span>))}
+      </div>
+      <p class="sr-only">{disc.join(', ')}</p>
+    </section>
+
+    <section class="fn-nums" aria-label="Numbers">
+      {numbers.map((n) => (
+        <div class="fn-num" data-v={n.value}>
+          <b><span data-count>{n.value}</span>{n.suffix}</b>
+          <span>{n.label}</span>
+        </div>
+      ))}
+    </section>
+
+    <section class="fn-end">
+      <p class="fn-small">Last entry</p>
+      <h2>Write to<br />the field.</h2>
+      <a class="fn-mail" href={`mailto:${profile.email}`}>{profile.email} →</a>
+      <p class="fn-small"><span data-golden>Next golden hour, Chandigarh: --:--</span> · <a href={profile.instagram.href} target="_blank" rel="noopener noreferrer">{profile.instagram.label}</a> · <a href={profile.linkedin.href} target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
+    </section>
+  </main>
+</Concept>
+
+<style is:global>
+  .fn {
+    --lime: #e4fb5c; --ink: #0e0e0c; --white: #ffffff;
+    --any: 'Anybody Variable', 'Arial Black', sans-serif; --mono: 'Martian Mono Variable', ui-monospace, monospace;
+    background: var(--lime); color: var(--ink); font-family: var(--mono);
+  }
+  .fn-top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem;
+    padding: 14px clamp(1rem, 2.4vw, 2rem); font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
+    border-bottom: 2px solid var(--ink); background: var(--lime);
+  }
+  .fn-top span:nth-child(2) { text-align: center; }
+  .fn-top span:last-child { text-align: right; }
+  .fn-top b { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  .fn-hero { min-height: 100dvh; display: grid; align-content: end; gap: 3rem; padding: 90px clamp(1rem, 2.4vw, 2rem) 6vh; }
+  .fn-name { display: grid; font-family: var(--any); font-size: clamp(4.2rem, 18.5vw, 22rem); line-height: 0.8; text-transform: uppercase; letter-spacing: -0.01em; }
+  .fn-line { display: flex; justify-content: space-between; align-items: flex-end; }
+  .fn-line--b { justify-content: flex-start; gap: 0.02em; }
+  .fn-l { --w: 100; --g: 800; display: inline-block; font-variation-settings: 'wdth' var(--w), 'wght' var(--g); will-change: font-variation-settings; }
+  .fn-tag { align-self: center; margin-left: auto; max-width: 16ch; font: 500 clamp(0.7rem, 1vw, 0.95rem)/1.4 var(--mono); letter-spacing: 0.04em; text-align: right; }
+  .fn-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--ink); }
+  .fn-notes p { padding: 1rem 1rem 0 0; font-size: 0.85rem; line-height: 1.5; }
+  .fn-notes b { display: block; font-weight: 500; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; }
+
+  .fn-tape { position: relative; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+  .fn-tape__pin { position: relative; height: 100dvh; overflow: hidden; display: flex; align-items: center; }
+  .fn-needle { position: absolute; left: 50%; top: 52px; bottom: 0; width: 2px; background: var(--ink); z-index: 5; }
+  .fn-needle b { position: absolute; top: 0; left: -8px; width: 18px; height: 14px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .fn-track { display: flex; align-items: center; gap: 0; padding: 0 50vw; will-change: transform; }
+  .fn-year { position: relative; display: flex; align-items: center; gap: 2vw; padding-right: 6vw; }
+  .fn-year__n { font-family: var(--any); font-variation-settings: 'wdth' 50, 'wght' 900; font-size: clamp(8rem, 30vh, 22rem); line-height: 0.8; -webkit-text-stroke: 2px var(--ink); color: transparent; }
+  .fn-entries { display: flex; gap: 1.4vw; align-items: center; }
+  .fn-entry { position: relative; width: clamp(200px, 19vw, 300px); background: var(--white); padding: 0.7rem 0.7rem 1rem; border: 2px solid var(--ink); display: grid; gap: 0.35rem; }
+  .fn-entry .photo img { filter: grayscale(1) contrast(1.05); transition: filter 0.6s; }
+  .fn-entry.is-filed .photo img { filter: none; }
+  .fn-entry h3 { font-family: var(--any); font-variation-settings: 'wdth' 70, 'wght' 800; font-size: 1.5rem; line-height: 0.95; text-transform: uppercase; }
+  .fn-when, .fn-role { font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  .fn-stamp {
+    position: absolute; right: -14px; top: 26%; z-index: 2; padding: 0.4rem 0.6rem; border: 3px solid var(--ink); border-radius: 6px;
+    font: 800 1.2rem/0.95 var(--any); font-variation-settings: 'wdth' 110, 'wght' 900; text-transform: uppercase; text-align: center;
+    background: var(--lime); transform: rotate(-9deg) scale(1.8); opacity: 0;
+  }
+  .fn-stamp small { font: 500 9px/1 var(--mono); letter-spacing: 0.06em; }
+  .fn-quiet { width: 220px; font-size: 0.8rem; line-height: 1.5; }
+
+  .fn-wave { overflow: hidden; padding: 6vh 0; border-bottom: 2px solid var(--ink); }
+  .fn-wave__track { display: flex; width: max-content; gap: 3vw; }
+  .fn-word { display: inline-flex; align-items: center; gap: 3vw; font-family: var(--any); font-size: clamp(3rem, 10vw, 9rem); line-height: 1; text-transform: uppercase; }
+  .fn-word i { font-style: normal; font-size: 0.45em; }
+  .fn-wl { --w: 100; display: inline-block; font-variation-settings: 'wdth' var(--w), 'wght' 800; }
+
+  .fn-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 2px solid var(--ink); }
+  .fn-num { padding: 3rem clamp(1rem, 2.4vw, 2rem); border-left: 2px solid var(--ink); display: grid; gap: 0.8rem; align-content: end; min-height: 46vh; }
+  .fn-num:first-child { border-left: 0; }
+  .fn-num b { --w: 50; font-family: var(--any); font-variation-settings: 'wdth' var(--w), 'wght' 900; font-size: clamp(4rem, 11vw, 11rem); line-height: 0.82; font-weight: 400; }
+  .fn-num > span { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; max-width: 22ch; }
+
+  .fn-end { min-height: 92dvh; display: grid; align-content: center; gap: 2rem; padding: 4rem clamp(1rem, 2.4vw, 2rem) 110px; }
+  .fn-end h2 { font-family: var(--any); font-variation-settings: 'wdth' 140, 'wght' 900; font-size: clamp(3.4rem, 12vw, 13rem); line-height: 0.82; text-transform: uppercase; }
+  .fn-mail { font-family: var(--any); font-variation-settings: 'wdth' 80, 'wght' 700; font-size: clamp(1.4rem, 3.2vw, 3rem); border-bottom: 3px solid var(--ink); justify-self: start; }
+  .fn-small { font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; }
+  .fn-small a { border-bottom: 1px solid var(--ink); }
+
+  @media (max-width: 860px) {
+    .fn-top { grid-template-columns: 1fr auto; }
+    .fn-top span:nth-child(2) { display: none; }
+    .fn-notes { grid-template-columns: 1fr; }
+    .fn-tag { display: none; }
+    .fn-name { font-size: 16vw; }
+    .fn-hero { align-content: center; }
+    .fn-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fn-num:nth-child(3) { border-left: 0; }
+    .fn-num { border-top: 2px solid var(--ink); min-height: 30vh; }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, markReady, reduced, finePointer } from '../../scripts/core';
+  import { nextGoldenHour } from '../../scripts/sun';
+
+  const fmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
+  const clock = document.querySelector<HTMLElement>('[data-clock]')!;
+  const golden = document.querySelector<HTMLElement>('[data-golden]')!;
+  const tick = () => {
+    clock.textContent = fmt.format(new Date());
+    const g = nextGoldenHour(30.7333, 76.7794);
+    golden.textContent = g.now ? `Golden hour now in Chandigarh, until ${fmt.format(g.at)}` : `Next golden hour, Chandigarh: ${fmt.format(g.at)} IST`;
+  };
+  tick(); setInterval(tick, 30000);
+
+  // the name breathes: letters near the cursor widen and gain weight, far ones condense
+  const letters = [...document.querySelectorAll<HTMLElement>('.fn-l')];
+  const setters = letters.map((l) => ({ w: gsap.quickTo(l, '--w', { duration: 0.7, ease: 'power3' }), g: gsap.quickTo(l, '--g', { duration: 0.7, ease: 'power3' }) }));
+  let px = -1, py = -1, idle = true;
+  if (finePointer) addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; idle = false; });
+  const breathe = (t: number) => {
+    letters.forEach((l, i) => {
+      let k: number;
+      if (!idle && px >= 0) {
+        const r = l.getBoundingClientRect();
+        const d = Math.hypot(px - (r.left + r.width / 2), (py - (r.top + r.height / 2)) * 0.6);
+        k = Math.max(0, 1 - d / (innerWidth * 0.32));
+      } else {
+        k = 0.5 + 0.5 * Math.sin(t * 1.4 - i * 0.7);
+      }
+      setters[i].w(58 + k * (innerWidth < 860 ? 52 : 92));
+      setters[i].g(420 + k * 480);
+    });
+  };
+
+  const intro = gsap.timeline({ paused: true });
+  intro.fromTo(letters, { '--w': 50, '--g': 100, yPercent: 30, opacity: 0 }, { '--w': 100, '--g': 800, yPercent: 0, opacity: 1, stagger: 0.06, duration: 1.4, ease: 'expo' })
+    .from('.fn-notes p, .fn-tag', { opacity: 0, y: 12, stagger: 0.08, duration: 0.9 }, 0.6);
+  document.fonts.ready.then(() => {
+    if (reduced) { intro.progress(1); markReady(); return; }
+    intro.play();
+    intro.eventCallback('onComplete', () => {
+      const t0 = performance.now();
+      let frame = 0;
+      gsap.ticker.add(() => { if (++frame % 2) return; breathe((performance.now() - t0) / 1000); });
+    });
+    markReady();
+  });
+
+  // timeline tape: vertical scroll pulls the tape under a fixed needle; entries get stamped
+  const tape = document.querySelector<HTMLElement>('.fn-tape')!;
+  const track = tape.querySelector<HTMLElement>('.fn-track')!;
+  const entries = [...tape.querySelectorAll<HTMLElement>('.fn-entry')];
+  const filed = new Set<HTMLElement>();
+  const dist = () => track.scrollWidth - innerWidth;
+  gsap.to(track, {
+    x: () => -dist(), ease: 'none',
+    scrollTrigger: {
+      trigger: tape, start: 'top top', end: () => `+=${dist()}`, pin: tape.querySelector('.fn-tape__pin'), scrub: 0.7, invalidateOnRefresh: true,
+      onUpdate: () => {
+        const mid = innerWidth / 2;
+        entries.forEach((e) => {
+          const r = e.getBoundingClientRect();
+          // stamp anything that has reached the needle, so fast scrolls never skip an entry
+          if (!filed.has(e) && r.left < mid) {
+            filed.add(e);
+            e.classList.add('is-filed');
+            const st = e.querySelector('.fn-stamp');
+            if (st && !reduced) gsap.fromTo(st, { scale: 1.9, opacity: 0, rotate: -2 }, { scale: 1, opacity: 1, rotate: -9, duration: 0.45, ease: 'back.out(2.4)' });
+            else if (st) gsap.set(st, { scale: 1, opacity: 1 });
+          }
+        });
+      },
+    },
+  });
+
+  // width wave: a sine travels through the discipline words while they drift
+  const wl = [...document.querySelectorAll<HTMLElement>('.fn-wl')];
+  const waveTrack = document.querySelector<HTMLElement>('.fn-wave__track')!;
+  if (!reduced) {
+    gsap.to(waveTrack, { xPercent: -50, ease: 'none', duration: 40, repeat: -1 });
+    let vis = false;
+    ScrollTrigger.create({ trigger: '.fn-wave', start: 'top bottom', end: 'bottom top', onToggle: (s) => { vis = s.isActive; } });
+    let f = 0;
+    gsap.ticker.add((time) => {
+      if (!vis || ++f % 2) return;
+      wl.forEach((l, i) => l.style.setProperty('--w', String(Math.round(100 + Math.sin(time * 2.2 - i * 0.35) * 50))));
+    });
+  }
+
+  // numbers: count up while the digits stretch from condensed to wide
+  document.querySelectorAll<HTMLElement>('.fn-num').forEach((n) => {
+    const v = Number(n.dataset.v);
+    const out = n.querySelector<HTMLElement>('[data-count]')!;
+    const b = n.querySelector<HTMLElement>('b')!;
+    if (reduced) { b.style.setProperty('--w', '110'); return; }
+    const o = { v: 0, w: 50 };
+    out.textContent = '0';
+    ScrollTrigger.create({
+      trigger: n, start: 'top 85%', once: true,
+      onEnter: () => gsap.to(o, { v, w: 110, duration: 1.8, ease: 'expo', onUpdate: () => { out.textContent = String(Math.round(o.v)); b.style.setProperty('--w', String(o.w)); } }),
+    });
+  });
+
+  if (!reduced) gsap.from('.fn-end h2', { yPercent: 30, opacity: 0, duration: 1.4, ease: 'expo', scrollTrigger: { trigger: '.fn-end', start: 'top 70%', once: true } });
+</script>

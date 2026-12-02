@@ -1,0 +1,100 @@
+---
+import '@fontsource-variable/martian-mono/wdth';
+import '@fontsource-variable/archivo/wdth';
+import '@fontsource-variable/big-shoulders-display/wght';
+import '@fontsource-variable/bricolage-grotesque/wdth';
+import '@fontsource/instrument-serif/400-italic';
+import '@fontsource-variable/anybody/wdth';
+import '@fontsource/italiana/400';
+import '../../styles/concept.css';
+import Photo from '../../components/Photo.astro';
+import { concepts } from '../../data/concepts';
+import { profile } from '../../data/site';
+
+const nameFont: Record<string, string> = {
+  exposure: "font-family:'Archivo Variable';font-weight:800;font-stretch:112%;text-transform:uppercase;letter-spacing:-0.03em",
+  lookbook: "font-family:'Big Shoulders Display Variable';font-weight:900;text-transform:uppercase",
+  reel: "font-family:'Bricolage Grotesque Variable';font-weight:800;font-stretch:75%;text-transform:uppercase;letter-spacing:-0.03em",
+  spiral: "font-family:'Instrument Serif';font-style:italic;font-weight:400",
+  'field-notes': "font-family:'Anybody Variable';font-variation-settings:'wdth' 140,'wght' 900;text-transform:uppercase",
+  atelier: "font-family:'Italiana';font-weight:400",
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Design options · {profile.name}</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0e0e0e" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="ix">
+    <header class="ix-head">
+      <p class="ix-small">Portfolio directions · {profile.name}</p>
+      <h1>Six ways to light the same work.</h1>
+      <p class="ix-lede">Same photographs, same words, six different worlds. Each option is a working homepage with its own motion language. Pick one and the full case studies get built in it.</p>
+    </header>
+
+    <ol class="ix-list">
+      {concepts.map((c, i) => (
+        <li class="ix-row" style={`--c0:${c.palette[0]};--c1:${c.palette[1]};--c2:${c.palette[2]}`}>
+          <a href={c.href}>
+            <span class="ix-n">{String(i + 1).padStart(2, '0')}</span>
+            <span class="ix-name" style={nameFont[c.slug]}>{c.name}</span>
+            <span class="ix-copy">
+              <span class="ix-line">{c.line}</span>
+              <span class="ix-small">{c.motion}</span>
+              <span class="ix-meta"><span class="ix-sw">{c.palette.map((p) => <i style={`background:${p}`}></i>)}</span><span class="ix-small">{c.fonts}</span></span>
+            </span>
+            <span class="ix-thumb"><Photo src={c.cover} alt="" develop={false} ratio="4 / 5" sizes="20vw" /></span>
+            <span class="ix-go" aria-hidden="true">Open ↗</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <footer class="ix-foot ix-small">Inside every option, the bar at the bottom switches between directions.</footer>
+
+    <script>
+      import { gsap, markReady, reduced } from '../../scripts/core';
+      markReady();
+      if (!reduced) {
+        gsap.from('.ix-head > *', { y: 30, opacity: 0, filter: 'blur(10px)', stagger: 0.1, duration: 1.4, ease: 'expo', clearProps: 'filter' });
+        gsap.from('.ix-row', { y: 60, opacity: 0, stagger: 0.08, duration: 1.4, ease: 'expo', delay: 0.3 });
+      }
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .ix { --bg: #0e0e0e; --fg: #f3f1ea; --dim: rgba(243, 241, 234, 0.58); background: var(--bg); color: var(--fg); font-family: 'Martian Mono Variable', ui-monospace, monospace; }
+  .ix-small { font-size: 11px; line-height: 1.5; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+  .ix-head { padding: 12vh clamp(1rem, 3vw, 3rem) 8vh; display: grid; gap: 1.6rem; max-width: 1400px; }
+  .ix-head h1 { font: 400 clamp(2.6rem, 6.4vw, 6.8rem)/0.95 'Instrument Serif', Georgia, serif; font-style: italic; letter-spacing: -0.02em; }
+  .ix-lede { max-width: 60ch; font-size: 0.95rem; line-height: 1.6; color: var(--dim); }
+  .ix-list { border-top: 1px solid rgba(255, 255, 255, 0.12); }
+  .ix-row { position: relative; border-bottom: 1px solid rgba(255, 255, 255, 0.12); overflow: hidden; }
+  .ix-row::before { content: ''; position: absolute; inset: 0; background: var(--c0); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
+  .ix-row:hover::before, .ix-row:focus-within::before { transform: scaleY(1); }
+  .ix-row a { position: relative; display: grid; grid-template-columns: 4rem minmax(0, 1.25fr) minmax(0, 1.5fr) 9rem; gap: clamp(1rem, 2.4vw, 2.4rem); align-items: center; padding: 2.4rem clamp(1rem, 3vw, 3rem); transition: color 0.4s; }
+  .ix-row:hover a { color: var(--c1); }
+  .ix-n { font-size: 0.8rem; }
+  .ix-name { font-size: clamp(2.2rem, 4.6vw, 4.8rem); line-height: 0.9; overflow-wrap: anywhere; }
+  .ix-copy { display: grid; gap: 0.8rem; }
+  .ix-line { font-size: 0.92rem; line-height: 1.55; }
+  .ix-row:hover .ix-small { color: inherit; opacity: 0.75; }
+  .ix-meta { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+  .ix-sw { display: inline-flex; }
+  .ix-sw i { width: 18px; height: 18px; border-radius: 50%; margin-right: -5px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
+  .ix-thumb { width: 9rem; transform: rotate(3deg) scale(0.92); transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+  .ix-row:hover .ix-thumb { transform: rotate(0) scale(1); }
+  .ix-go { position: absolute; right: clamp(1rem, 3vw, 3rem); top: 1rem; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0; transition: opacity 0.4s; }
+  .ix-row:hover .ix-go { opacity: 1; }
+  .ix-foot { padding: 3rem clamp(1rem, 3vw, 3rem) 4rem; }
+  @media (max-width: 860px) {
+    .ix-row a { grid-template-columns: 2.4rem 1fr; }
+    .ix-copy { grid-column: 2; }
+    .ix-thumb { grid-column: 2; width: 8rem; }
+  }
+</style>

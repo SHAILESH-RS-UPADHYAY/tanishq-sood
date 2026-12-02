@@ -1,0 +1,303 @@
+---
+import '@fontsource/instrument-serif/400-italic';
+import '@fontsource-variable/hanken-grotesk/wght';
+import Concept from '../../layouts/Concept.astro';
+import { getImage } from 'astro:assets';
+import { img } from '../../lib/img';
+import { profile } from '../../data/site';
+
+const frames: [string, string, string, string][] = [
+  ['photos/5-1.jpg', 'Addicted Bespoken', 'Menswear', 'addicted-bespoken'],
+  ['photos/20221207-145532.jpg', '14:55, metro', 'Street', 'street-travel'],
+  ['pdf/p10-03.jpg', 'The 1930’s Massacre', 'Menswear', 'the-1930s-massacre'],
+  ['photos/20240921-212116-1.jpg', 'Jameson Connects', 'Live', 'live'],
+  ['photos/img-4692-1.jpg', 'Studio', 'Fashion', 'portraits-fashion'],
+  ['interiors/int-p02-02.jpg', 'Dream Home', 'Interiors', 'interiors'],
+  ['photos/dsc01055.jpg', 'Ferris wheel', 'Street', 'street-travel'],
+  ['photos/img-8967-1.jpg', 'Floral blazer', 'Menswear', 'addicted-bespoken'],
+  ['photos/20230110-224054.jpg', 'Pocket watch', 'Still life', 'street-travel'],
+  ['photos/dsc03974.jpg', 'Poncho, open field', 'Menswear', 'addicted-bespoken'],
+  ['photos/20240921-194922.jpg', 'BHARG', 'Live', 'live'],
+  ['photos/6.jpg', 'Teal satin', 'Fashion', 'portraits-fashion'],
+  ['pdf/p17-04.jpg', 'Tailcoat', 'Menswear', 'the-1930s-massacre'],
+  ['photos/20240330-062850.jpg', 'Storm village', 'Travel', 'street-travel'],
+  ['photos/dsc01108-6.jpg', 'After hours', 'Fashion', 'portraits-fashion'],
+  ['pdf/p16-05.jpg', 'Skull boots', 'Product', 'addicted-bespoken'],
+  ['photos/20230101-014904.jpg', 'Blue window', 'Concept', 'street-travel'],
+  ['photos/2-3.jpg', 'Studded western', 'Menswear', 'addicted-bespoken'],
+  ['interiors/int-p07-01.jpg', 'Marble dining', 'Interiors', 'interiors'],
+  ['photos/dsc01061-1.jpg', 'Paan stall', 'Street', 'street-travel'],
+  ['pdf/p09-03.jpg', 'Golden throw', 'Fashion', 'portraits-fashion'],
+  ['photos/img-1740.jpg', 'Cola, low key', 'Still life', 'street-travel'],
+  ['photos/20230408-210053.jpg', 'Czetan', 'Live', 'live'],
+  ['pdf/p12-03.jpg', 'Tooled belts', 'Product', 'addicted-bespoken'],
+  ['photos/8-2.jpg', 'Guitar, stool', 'Menswear', 'addicted-bespoken'],
+  ['photos/20220626-134022.jpg', 'Auto, front seat', 'Street', 'street-travel'],
+  ['photos/dsc06109.jpg', 'Portrait', 'Fashion', 'portraits-fashion'],
+  ['photos/drugs.jpg', 'Conceptual', 'Concept', 'street-travel'],
+];
+const items = await Promise.all(frames.map(async ([src, title, cat, slug]) => {
+  const meta = img(src);
+  const tex = await getImage({ src: meta, width: Math.min(720, meta.width), format: 'webp' });
+  const big = await getImage({ src: meta, width: Math.min(1800, meta.width), format: 'webp' });
+  return { tex: tex.src, big: big.src, w: meta.width, h: meta.height, title, cat, slug };
+}));
+---
+<Concept title="Spiral · Tanishq Sood" description="Option 4: Tanishq Sood's photographs as an immersive helix." slug="spiral" theme="#050505">
+  <main class="sp">
+    <div class="sp-gl" aria-hidden="true"></div>
+    <header class="sp-head">
+      <h1><em>Tanishq Sood</em></h1>
+      <p>{profile.roles.join(' · ')}</p>
+    </header>
+    <a class="sp-contact" href={`mailto:${profile.email}`}>Write to Tanishq</a>
+    <div class="sp-now" aria-live="polite">
+      <span class="sp-n"><b data-n>01</b> / {items.length}</span>
+      <span class="sp-title" data-title>{items[0].title}</span>
+      <span class="sp-cat" data-cat>{items[0].cat}</span>
+    </div>
+    <p class="sp-hint">Scroll or drag · click a frame</p>
+    <div class="sp-cursor" aria-hidden="true"><span></span></div>
+
+    <ul class="sp-list">
+      {items.map((it, i) => (
+        <li><button type="button" data-open={i}><img src={it.tex} alt={`${it.title}, ${it.cat}`} loading="lazy" /><span>{it.title}</span></button></li>
+      ))}
+    </ul>
+    <div class="sp-scroll" aria-hidden="true"></div>
+
+    <dialog class="sp-view" aria-label="Photograph">
+      <img alt="" />
+      <div class="sp-view__cap"><span data-v-title></span><a data-v-link href="/">Open the project ↗</a><button type="button" data-v-close>Close</button></div>
+    </dialog>
+    <script type="application/json" id="sp-data" set:html={JSON.stringify(items)} />
+  </main>
+</Concept>
+
+<style is:global>
+  .sp {
+    --bg: #050505; --fg: #f1efe9; --dim: rgba(241, 239, 233, 0.55); --glow: #f2b66d;
+    --serif: 'Instrument Serif', Georgia, serif; --sans: 'Hanken Grotesk Variable', Arial, sans-serif;
+    background: var(--bg); color: var(--fg); font-family: var(--sans);
+  }
+  .sp-gl { position: fixed; inset: 0; z-index: 0; }
+  .sp-gl canvas { width: 100% !important; height: 100% !important; }
+  .sp-head { position: fixed; left: clamp(1rem, 3vw, 2.6rem); top: clamp(1rem, 3vh, 2rem); z-index: 3; pointer-events: none; }
+  .sp-head h1 { font: 400 clamp(2.6rem, 6vw, 6.4rem)/0.9 var(--serif); letter-spacing: -0.02em; }
+  .sp-head p { margin-top: 0.6rem; font-size: 0.85rem; letter-spacing: 0.04em; color: var(--dim); }
+  .sp-contact { position: fixed; right: clamp(1rem, 3vw, 2.6rem); top: clamp(1.2rem, 3vh, 2.2rem); z-index: 3; font-size: 0.9rem; border-bottom: 1px solid var(--glow); padding-bottom: 2px; }
+  .sp-now { position: fixed; left: clamp(1rem, 3vw, 2.6rem); bottom: 70px; z-index: 3; display: grid; gap: 0.2rem; pointer-events: none; }
+  .sp-n { font-size: 0.8rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .sp-n b { font-weight: 500; color: var(--fg); }
+  .sp-title { font: 400 clamp(1.8rem, 3.4vw, 3.4rem)/1 var(--serif); }
+  .sp-cat { font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--glow); }
+  .sp-hint { position: fixed; right: clamp(1rem, 3vw, 2.6rem); bottom: 70px; z-index: 3; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+  .sp-cursor { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 0.25s; }
+  .sp-cursor span { position: absolute; left: 18px; top: 12px; white-space: nowrap; font: 400 1.5rem/1 var(--serif); }
+  .sp-cursor.is-on { opacity: 1; }
+  .sp-scroll { height: 900vh; }
+
+  /* readable list: screen readers always, and the whole UI when WebGL is missing */
+  .sp-list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .sp.no-gl .sp-list { position: relative; width: auto; height: auto; clip: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; padding: 34vh clamp(1rem, 3vw, 2.6rem) 120px; }
+  .sp.no-gl .sp-list img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .sp.no-gl .sp-scroll { display: none; }
+
+  .sp-view { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(5, 5, 5, 0.94); color: var(--fg); }
+  .sp-view::backdrop { background: transparent; }
+  .sp-view img { position: absolute; inset: 6vh 6vw 14vh; width: 88vw; height: 80vh; object-fit: contain; }
+  .sp-view__cap { position: absolute; left: 6vw; right: 6vw; bottom: 5vh; display: flex; gap: 2rem; align-items: baseline; flex-wrap: wrap; }
+  .sp-view__cap span { font: 400 2.2rem/1 var(--serif); margin-right: auto; }
+  .sp-view__cap a { border-bottom: 1px solid var(--glow); }
+  .sp-view__cap button { min-height: 44px; padding: 0 0.6rem; color: var(--dim); }
+</style>
+
+<script>
+  import { Renderer, Camera, Transform, Plane, Program, Mesh, Texture, Raycast, Vec2 } from 'ogl';
+  import { gsap, ScrollTrigger, markReady, reduced, lenis } from '../../scripts/core';
+
+  type It = { tex: string; big: string; w: number; h: number; title: string; cat: string; slug: string };
+  const items = JSON.parse(document.getElementById('sp-data')!.textContent || '[]') as It[];
+  const root = document.querySelector<HTMLElement>('.sp')!;
+  const host = root.querySelector<HTMLElement>('.sp-gl')!;
+  const nEl = root.querySelector<HTMLElement>('[data-n]')!;
+  const tEl = root.querySelector<HTMLElement>('[data-title]')!;
+  const cEl = root.querySelector<HTMLElement>('[data-cat]')!;
+  const cursor = root.querySelector<HTMLElement>('.sp-cursor')!;
+  const view = root.querySelector<HTMLDialogElement>('.sp-view')!;
+
+  function openView(i: number) {
+    const it = items[i];
+    const im = view.querySelector('img')!;
+    im.src = it.big; im.alt = `${it.title}, ${it.cat}`;
+    view.querySelector<HTMLElement>('[data-v-title]')!.textContent = it.title;
+    view.querySelector<HTMLAnchorElement>('[data-v-link]')!.href = `/work/${it.slug}`;
+    view.showModal();
+    lenis?.stop();
+    if (!reduced) gsap.fromTo(im, { scale: 0.86, opacity: 0, filter: 'blur(16px) brightness(1.8)' }, { scale: 1, opacity: 1, filter: 'blur(0px) brightness(1)', duration: 1, ease: 'expo', clearProps: 'filter' });
+  }
+  view.querySelector('[data-v-close]')!.addEventListener('click', () => view.close());
+  view.addEventListener('close', () => lenis?.start());
+  root.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) => b.addEventListener('click', () => openView(Number(b.dataset.open))));
+
+  const canGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+  if (!canGL) { root.classList.add('no-gl'); markReady(); }
+  else init();
+
+  function init() {
+    const renderer = new Renderer({ dpr: Math.min(devicePixelRatio, 1.6), alpha: true, antialias: true });
+    const gl = renderer.gl;
+    gl.clearColor(0.02, 0.02, 0.02, 1);
+    host.append(gl.canvas);
+    const camera = new Camera(gl, { fov: 58, near: 0.1, far: 80 });
+    camera.position.set(0, 0, 0.9);
+    const scene = new Transform();
+
+    const RADIUS = 4.2, PER_TURN = 15, PITCH = 0.36;
+    const portrait = innerWidth < innerHeight;
+    const H = portrait ? 1.8 : 1.55;
+
+    const program = new Program(gl, {
+      vertex: /* glsl */ `
+        attribute vec3 position; attribute vec2 uv;
+        uniform mat4 modelViewMatrix; uniform mat4 projectionMatrix;
+        uniform float uBend; uniform float uWidth;
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vec3 p = position;
+          float x = p.x * uWidth;
+          p.z += x * x * uBend;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }`,
+      fragment: /* glsl */ `
+        precision highp float;
+        uniform sampler2D tMap; uniform float uBias; uniform float uDim; uniform float uHover; uniform float uAlpha;
+        varying vec2 vUv;
+        void main() {
+          vec3 c = texture2D(tMap, vUv, uBias).rgb;
+          c *= mix(1.0, 0.18, uDim);
+          c += uHover * vec3(0.07, 0.05, 0.02);
+          float edge = smoothstep(0.0, 0.006, vUv.x) * smoothstep(1.0, 0.994, vUv.x) * smoothstep(0.0, 0.006, vUv.y) * smoothstep(1.0, 0.994, vUv.y);
+          gl_FragColor = vec4(c, uAlpha * edge);
+        }`,
+      uniforms: {
+        tMap: { value: null as unknown as Texture },
+        uBias: { value: 0 }, uDim: { value: 0 }, uHover: { value: 0 }, uAlpha: { value: 0 },
+        uBend: { value: 1 / (2 * RADIUS) }, uWidth: { value: 1 },
+      },
+      transparent: true,
+      depthWrite: false,
+      cullFace: false,
+    });
+
+    const geo = new Plane(gl, { width: 1, height: 1, widthSegments: 16, heightSegments: 1 });
+    type P = { mesh: Mesh; tex: Texture; w: number; state: { bias: number; dim: number; hover: number; alpha: number; intro: number } };
+    const planes: P[] = items.map((it, i) => {
+      const tex = new Texture(gl, { generateMipmaps: true, minFilter: gl.LINEAR_MIPMAP_LINEAR });
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => { tex.image = im; };
+      im.src = it.tex;
+      const w = H * (it.w / it.h);
+      const mesh = new Mesh(gl, { geometry: geo, program });
+      mesh.scale.set(w, H, 1);
+      mesh.setParent(scene);
+      const state = { bias: 0, dim: 0, hover: 0, alpha: 0, intro: 0 };
+      mesh.onBeforeRender(() => {
+        program.uniforms.tMap.value = tex;
+        program.uniforms.uBias.value = state.bias;
+        program.uniforms.uDim.value = state.dim;
+        program.uniforms.uHover.value = state.hover;
+        program.uniforms.uAlpha.value = tex.image ? state.alpha : 0;
+        program.uniforms.uWidth.value = w;
+      });
+      (mesh as Mesh & { index: number }).index = i;
+      return { mesh, tex, w, state };
+    });
+
+    const resize = () => {
+      renderer.setSize(innerWidth, innerHeight);
+      camera.perspective({ aspect: innerWidth / innerHeight, fov: portrait ? 74 : 58 });
+    };
+    resize();
+    addEventListener('resize', resize);
+
+    // scroll (and drag) drive the helix; only the frame in front is in focus
+    let target = 0, s = 0;
+    const N = items.length;
+    const scrollTrig = ScrollTrigger.create({
+      trigger: '.sp-scroll', start: 'top top', end: 'bottom bottom',
+      onUpdate: (self) => { target = self.progress * (N - 1); },
+      snap: reduced ? undefined : { snapTo: 1 / (N - 1), duration: { min: 0.3, max: 0.9 }, delay: 0.12, ease: 'power3.inOut' },
+    });
+
+    let dragging = false, lastX = 0, moved = 0;
+    host.parentElement!.addEventListener('pointerdown', (e) => {
+      if ((e.target as Element).closest('a, button, dialog')) return;
+      dragging = true; lastX = e.clientX; moved = 0;
+    });
+    addEventListener('pointerup', () => { dragging = false; });
+    addEventListener('pointermove', (e) => {
+      mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+      cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      if (!dragging) return;
+      const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx);
+      const span = scrollTrig.end - scrollTrig.start;
+      const y = (lenis ? lenis.scroll : scrollY) - dx * (span / (N - 1)) / 220;
+      if (lenis) lenis.scrollTo(y, { immediate: true }); else window.scrollTo(0, y);
+    });
+
+    // hover + click via raycast
+    const ray = new Raycast();
+    const mouse = new Vec2(-2, -2);
+    let hovered = -1;
+    host.parentElement!.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a, button, dialog') || moved > 6) return;
+      if (hovered >= 0) openView(hovered);
+    });
+
+    const intro = { t: reduced ? 1 : 0 };
+    if (!reduced) gsap.to(intro, { t: 1, duration: 3, ease: 'expo', delay: 0.2 });
+
+    let shown = -1;
+    gsap.ticker.add(() => {
+      s += (target - s) * 0.08;
+      planes.forEach((p, i) => {
+        const k = i - s;
+        const theta = (k / PER_TURN) * Math.PI * 2;
+        // warp-in: frames arrive from deep space, staggered by index
+        const local = gsap.utils.clamp(0, 1, intro.t * 1.6 - (i / N) * 0.6);
+        const e = 1 - Math.pow(1 - local, 3);
+        const r = RADIUS + (1 - e) * 26;
+        p.mesh.position.set(Math.sin(theta) * r, -k * PITCH, -Math.cos(theta) * r);
+        p.mesh.rotation.y = -theta;
+        const a = Math.abs(theta);
+        p.state.bias = Math.min(5.5, a * 3.4) + (1 - e) * 4;
+        p.state.dim = gsap.utils.clamp(0, 1, a / 1.6);
+        p.state.alpha = e * (a > 1.9 ? Math.max(0, 1 - (a - 1.9) * 2) : 1);
+        p.state.hover += ((hovered === i ? 1 : 0) - p.state.hover) * 0.12;
+        const sc = 1 + p.state.hover * 0.06;
+        p.mesh.scale.set(p.w * sc, H * sc, 1);
+      });
+      const front = Math.round(gsap.utils.clamp(0, N - 1, s));
+      if (front !== shown) {
+        shown = front;
+        nEl.textContent = String(front + 1).padStart(2, '0');
+        tEl.textContent = items[front].title;
+        cEl.textContent = items[front].cat;
+      }
+      ray.castMouse(camera, mouse);
+      const hits = ray.intersectBounds(planes.filter((p) => p.state.alpha > 0.5).map((p) => p.mesh));
+      const h = hits.length ? (hits[0] as Mesh & { index: number }).index : -1;
+      if (h !== hovered) {
+        hovered = h;
+        cursor.classList.toggle('is-on', h >= 0);
+        cursor.querySelector('span')!.textContent = h >= 0 ? items[h].title : '';
+        document.body.style.cursor = h >= 0 ? 'pointer' : '';
+      }
+      renderer.render({ scene, camera });
+    });
+    markReady();
+  }
+</script>

@@ -1,0 +1,104 @@
+---
+import Photo from './Photo.astro';
+import { timeline } from '../data/site';
+---
+<section class="growth" data-exposure="ISO 100 | EV -4 → 0 | 1/30" aria-labelledby="growth-title">
+  <div class="growth__pin">
+    <div class="wrap growth__grid">
+      <div class="growth__portrait">
+        <Photo src="pdf/p02-03.jpg" alt="Black and white portrait of Tanishq Sood seated, in glasses and a black outfit" ratio="2 / 3" develop={false} sizes="(max-width: 860px) 60vw, 30vw" />
+        <span class="growth__under" aria-hidden="true"></span>
+      </div>
+
+      <div class="growth__copy">
+        <h2 id="growth-title" class="growth__title display">Five years.<br />Four stops brighter.</h2>
+        <p class="growth__ev mono" aria-hidden="true">EV <b>-4</b></p>
+        <ol class="growth__steps">
+          {timeline.map((t, i) => (
+            <li class="growth__step" data-i={i}>
+              <span class="mono">{t.when}</span>
+              <strong>{t.role}</strong>
+              <span class="growth__where">{t.where}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .growth { --g-bg: #0b0a09; --g-fg: #efe8dc; --g-accent: #e3393b; position: relative; background: var(--g-bg); color: var(--g-fg); }
+  .growth__pin { min-height: 100dvh; display: grid; align-items: center; padding: calc(var(--nav-h) + 2rem) 0 2rem; background: var(--g-bg); }
+  .growth__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); align-items: center; }
+  .growth__portrait { grid-column: 1 / 5; position: relative; }
+  .growth__under { position: absolute; inset: 0; background: #050404; opacity: 0.86; pointer-events: none; }
+  .growth__copy { grid-column: 6 / -1; display: grid; gap: 1.8rem; }
+  .growth__title { font-size: clamp(2.4rem, 5.4vw, 5.6rem); font-stretch: 100%; }
+  .growth__ev { font-size: 0.85rem; }
+  .growth__ev b { font-size: 2.4rem; font-weight: 400; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-left: 0.4rem; }
+  .growth__steps { display: grid; border-top: 1px solid currentColor; }
+  .growth__step {
+    display: grid; grid-template-columns: 7rem 1fr 1.4fr; gap: 1rem; align-items: baseline;
+    padding: 1rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    opacity: 0.62; transition: opacity 0.6s var(--ease-expo); /* future stops stay AA-legible */
+  }
+  .growth__step strong { font-weight: 650; font-stretch: 112%; font-size: var(--fs-m); }
+  .growth__where { font-size: 0.92rem; opacity: 0.8; }
+  .growth__step.is-lit { opacity: 1; }
+  .growth__step.is-now strong { color: var(--g-accent, #e3393b); }
+  @media (max-width: 860px) {
+    .growth__portrait { grid-column: 1 / 8; }
+    .growth__copy { grid-column: 1 / -1; }
+    .growth__step { grid-template-columns: 5.5rem 1fr; }
+    .growth__where { grid-column: 2; }
+  }
+</style>
+
+<script>
+  import { gsap, ScrollTrigger, ready, reduced } from '../scripts/core';
+
+  const sec = document.querySelector<HTMLElement>('.growth');
+  if (sec) ready.then(() => init(sec));
+
+  function init(sec: HTMLElement) {
+    const steps = [...sec.querySelectorAll<HTMLElement>('.growth__step')];
+    const ev = sec.querySelector<HTMLElement>('.growth__ev b')!;
+    const under = sec.querySelector<HTMLElement>('.growth__under')!;
+    const n = steps.length - 1;
+    // each promotion is one stop: ink → paper in four even steps
+    const tones = ['#0b0a09', '#3a3631', '#77716a', '#b6aea2', '#efe8dc'];
+    const paint = (p: number) => {
+      const idx = Math.round(p * n);
+      steps.forEach((s, i) => { s.classList.toggle('is-lit', i <= idx); s.classList.toggle('is-now', i === idx); });
+      ev.textContent = (idx - n === 0 ? '0' : `${idx - n}`);
+    };
+    if (reduced) {
+      paint(1);
+      gsap.set(sec, { '--g-bg': tones[n], '--g-fg': '#0b0a09', '--g-accent': '#a30f1a' });
+      gsap.set(under, { opacity: 0 });
+      return;
+    }
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: {
+        trigger: sec, start: 'top top', end: () => `+=${innerHeight * 3.2}`,
+        pin: sec.querySelector('.growth__pin'), scrub: 0.8, refreshPriority: 1,
+        snap: { snapTo: 1 / n, duration: { min: 0.25, max: 0.7 }, ease: 'power2.inOut' },
+        onUpdate: (self) => paint(self.progress),
+      },
+    });
+    tones.slice(1).forEach((tone, i) => {
+      tl.to(sec, {
+        '--g-bg': tone,
+        '--g-fg': i >= 1 ? '#0b0a09' : '#efe8dc',
+        '--g-accent': i >= 1 ? '#a30f1a' : '#e3393b',
+        duration: 1,
+      }, i);
+      tl.to(under, { opacity: 0.86 * (1 - (i + 1) / n), duration: 1 }, i);
+    });
+    paint(0);
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+  }
+</script>

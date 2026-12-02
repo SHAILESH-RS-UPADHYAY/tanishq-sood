@@ -1,0 +1,34 @@
+---
+import '@fontsource-variable/martian-mono/wdth';
+import '../styles/concept.css';
+import { concepts } from '../data/concepts';
+
+interface Props { title: string; description: string; slug: string; theme?: string }
+const { title, description, slug, theme = '#0b0a09' } = Astro.props;
+const i = concepts.findIndex((c) => c.slug === slug);
+const prev = concepts[(i - 1 + concepts.length) % concepts.length];
+const next = concepts[(i + 1) % concepts.length];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content={theme} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <slot />
+    <nav class="cbar" aria-label="Design options">
+      <a href={prev.href} aria-label={`Previous option: ${prev.name}`}>←</a>
+      <a href="/concepts"><b>Option {i + 1}/{concepts.length}</b>{concepts[i].name}</a>
+      <a href={next.href} aria-label={`Next option: ${next.name}`}>→</a>
+    </nav>
+    <script>
+      import '../scripts/core';
+    </script>
+  </body>
+</html>
