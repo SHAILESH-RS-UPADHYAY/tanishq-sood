@@ -1,108 +1,151 @@
 ---
-// Template 5 · Orbit. Fashion frames hang on a 3D ring around the name. Drag or scroll to turn it; the frame
-// facing you sets the page colour. AI images carry an AI-generated label.
+// Template 5 · Liquid. A WebGL plane (OGL) shows one fashion frame at a time. The pointer drags a ripple
+// through the photograph; frames change through a noise dissolve that pours across the screen.
 import { getImage } from 'astro:assets';
 import Shell from '../../components/templates/Shell.astro';
 import { img } from '../../lib/img';
-import { swatch } from '../../lib/swatch';
 
-const list: [string, string, boolean][] = [
-  ['hero/f2.jpg', 'Silhouette against a blue window', false],
-  ['ai/crimson-gown-arches.jpg', 'Red gown under stone arches', true],
-  ['hero/f4.jpg', 'Red dress, studio', false],
-  ['ai/golden-hour-garden-couture.jpg', 'Three dresses in a garden at golden hour', true],
-  ['hero/f5.jpg', 'Black gown on amber', false],
-  ['ai/parisian-couture.jpg', 'Pink tulle gown on a Paris street', true],
-  ['hero/f3.jpg', 'Trench coat portrait', false],
-  ['ai/twilight-rooftop-editorial.jpg', 'Striped gown on a rooftop at dusk', true],
+const list = [
+  ['photos/dsc06109.jpg', 'Fashion portrait'],
+  ['photos/img-4133.jpg', 'Fashion portrait in soft light'],
+  ['photos/dsc01108-1.jpg', 'Editorial in a convenience store'],
+  ['photos/dsc00523-2.jpg', 'Portrait outdoors'],
 ];
-const cards = await Promise.all(list.map(async ([p, alt, ai]) => ({
-  alt, ai, c: await swatch(p), src: (await getImage({ src: img(p), width: 520, format: 'webp' })).src,
-})));
+const frames = await Promise.all(list.map(async ([p, alt]) => ({ alt, src: (await getImage({ src: img(p), width: 1600, format: 'webp' })).src })));
 ---
-<Shell n={5} title="Orbit" bg={cards[0].c} fg="#f6f1ea">
-  <main class="ob">
-    <h1 class="ob__name"><span>Tanishq Sood</span></h1>
-    <div class="ob__scene">
-      <div class="ob__ring">
-        {cards.map((c, i) => (
-          <figure class="ob__card" style={`--i:${i};--n:${cards.length}`} data-c={c.c}>
-            <img src={c.src} alt={c.alt} draggable="false" />
-            {c.ai && <figcaption class="mono">AI-generated</figcaption>}
-          </figure>
-        ))}
-      </div>
+<Shell n={5} title="Liquid" bg="#06181a" fg="#e9f3f1">
+  <main class="lq" data-frames={JSON.stringify(frames)}>
+    <canvas class="lq__gl" role="img" aria-label={frames[0].alt}></canvas>
+    <h1 class="lq__name"><span>Tanishq</span><span>Sood</span></h1>
+    <div class="lq__meta">
+      <p class="mono"><b>01</b> / 0{frames.length}</p>
+      <p class="lq__cap" aria-live="polite">{frames[0].alt}</p>
     </div>
-    <p class="ob__roles">Creative Director<br />Photographer<br />Content Strategist</p>
-    <p class="ob__hex mono"><i></i><span>{cards[0].c}</span> · drag to turn</p>
+    <p class="lq__roles mono">Fashion · Portrait · Campaigns</p>
+    <div class="lq__bar" aria-hidden="true"><i></i></div>
   </main>
 </Shell>
 
 <style>
-  html { transition: background-color .8s; }
-  .ob { position: relative; height: 100svh; overflow: hidden; display: grid; place-items: center; touch-action: pan-y; cursor: grab; }
-  .ob:active { cursor: grabbing; }
-  .ob__name {
-    position: absolute; z-index: 1; font-weight: 900; font-stretch: 62%; text-transform: uppercase; white-space: nowrap;
-    font-size: clamp(70px, 14vw, 240px); letter-spacing: -.02em; line-height: 1; color: rgba(246,241,234,.92); mix-blend-mode: overlay;
+  .lq { position: relative; height: 100svh; overflow: hidden; cursor: none; }
+  .lq__gl { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lq__name {
+    position: absolute; left: 3vw; bottom: 9vh; z-index: 2; display: flex; flex-direction: column;
+    font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: clamp(80px, 15vw, 250px); line-height: .8; letter-spacing: -.02em;
+    background: linear-gradient(100deg, #f4fbfa 20%, #8fd2c8 45%, #ffffff 55%, #5aa79b 80%); background-size: 250% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; animation: chrome 6s ease-in-out infinite;
+    filter: drop-shadow(0 6px 30px rgba(0,0,0,.35));
   }
-  .ob__scene { position: absolute; inset: 0; perspective: 1400px; display: grid; place-items: center; z-index: 2; }
-  .ob__ring { position: relative; width: clamp(150px, 15vw, 230px); aspect-ratio: 3 / 4; transform-style: preserve-3d; }
-  .ob__card {
-    position: absolute; inset: 0; margin: 0; backface-visibility: hidden; border-radius: 6px; overflow: hidden;
-    transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(clamp(300px, 34vw, 560px));
-    box-shadow: 0 30px 50px -25px rgba(0,0,0,.6);
-  }
-  .ob__card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-  .ob__card figcaption { position: absolute; left: 6px; top: 6px; padding: 3px 6px; border-radius: 3px; background: rgba(0,0,0,.65); color: #fff; font-size: 9px; }
-  .ob__roles { position: absolute; left: 28px; bottom: 76px; font-weight: 600; line-height: 1.4; z-index: 3; }
-  .ob__hex { position: absolute; right: 28px; bottom: 80px; display: flex; gap: 8px; align-items: center; z-index: 3; }
-  @media (max-width: 700px) { .ob__roles { display: none; } }
-  .ob__hex i { width: 10px; height: 10px; border-radius: 2px; background: currentColor; }
+  .lq__name span { display: block; overflow: clip; }
+  @keyframes chrome { 50% { background-position: 100% 0; } }
+  .lq__meta { position: absolute; right: 3vw; top: 24px; text-align: right; z-index: 2; }
+  .lq__meta b { color: #7fe0d0; font-weight: 400; }
+  .lq__cap { font-size: 14px; margin-top: 6px; opacity: .8; }
+  .lq__roles { position: absolute; left: 3vw; top: 24px; z-index: 2; }
+  .lq__bar { position: absolute; left: 3vw; right: 3vw; bottom: 70px; height: 1px; background: rgba(233,243,241,.2); z-index: 2; }
+  .lq__bar i { display: block; height: 100%; background: #7fe0d0; transform-origin: 0 50%; transform: scaleX(0); }
+  @media (prefers-reduced-motion: reduce) { .lq__name { animation: none; } .lq { cursor: auto; } }
 </style>
 
 <script>
+  import { Renderer, Program, Mesh, Triangle, Texture, Vec2 } from 'ogl';
   import gsap from 'gsap';
-  const ring = document.querySelector<HTMLElement>('.ob__ring')!;
-  const cards = [...ring.querySelectorAll<HTMLElement>('.ob__card')];
-  const hex = document.querySelector('.ob__hex span')!;
-  const n = cards.length;
+
+  const root = document.querySelector<HTMLElement>('.lq')!;
+  const canvas = root.querySelector<HTMLCanvasElement>('canvas')!;
+  const frames: { src: string; alt: string }[] = JSON.parse(root.dataset.frames!);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const st = { a: 0, v: 0, tilt: -8 };
-  let front = 0;
+  const num = root.querySelector('.lq__meta b')!;
+  const cap = root.querySelector('.lq__cap')!;
+  const bar = root.querySelector<HTMLElement>('.lq__bar i')!;
 
-  const render = () => {
-    ring.style.transform = `rotateX(${st.tilt}deg) rotateY(${st.a}deg)`;
-    const k = ((Math.round(-st.a / (360 / n)) % n) + n) % n;
-    if (k !== front) {
-      front = k;
-      const c = cards[k].dataset.c!;
-      document.documentElement.style.background = c;
-      document.body.style.background = c;
-      hex.textContent = c.toUpperCase();
-    }
-  };
+  const renderer = new Renderer({ canvas, dpr: Math.min(devicePixelRatio, 2) });
+  const gl = renderer.gl;
+  const load = (src: string) => new Promise<Texture>((done) => {
+    const t = new Texture(gl, { generateMipmaps: false });
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { t.image = im; done(t); }; im.src = src;
+  });
 
-  if (reduced) { render(); }
-  else {
-    // the ring rises out of a flat stack and spins into place
-    gsap.from(st, { a: -540, tilt: -60, duration: 2.6, ease: 'expo.out', onUpdate: render });
-    gsap.from('.ob__name span', { letterSpacing: '0.6em', opacity: 0, duration: 2, ease: 'expo.out' });
+  const vertex = /* glsl */ `attribute vec2 position; attribute vec2 uv; varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position, 0., 1.); }`;
+  const fragment = /* glsl */ `
+    precision highp float;
+    uniform sampler2D tA, tB; uniform vec2 sA, sB, res, mouse; uniform float prog, time, push;
+    varying vec2 vUv;
+    // value noise
+    float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+      return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+    float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 5; i++){ v += a*n(p); p *= 2.; a *= .5; } return v; }
+    // cover-fit a texture of size s into the screen
+    vec2 cover(vec2 uv, vec2 s){ float r = res.x/res.y, ri = s.x/s.y; vec2 k = r > ri ? vec2(1., ri/r) : vec2(r/ri, 1.); return (uv - .5) * k + vec2(.5, .5 + (1. - k.y) * .38); } // portraits keep the head in frame
+    void main(){
+      vec2 uv = vUv;
+      vec2 asp = vec2(res.x/res.y, 1.);
+      // ripple around the pointer
+      float d = distance(uv*asp, mouse*asp);
+      float ring = sin(d*38. - time*4.) * exp(-d*6.) * push;
+      uv += normalize(uv - mouse + 1e-4) * ring * .018;
+      // slow breathing warp everywhere
+      uv += (vec2(fbm(uv*3. + time*.05), fbm(uv*3. - time*.05)) - .5) * .012;
+      // pour: a noisy front sweeps diagonally, warping both frames as it passes
+      float front = fbm(uv*4.) * .6 + (uv.x*.6 + (1.-uv.y)*.4);
+      float m = smoothstep(prog*1.9 - .3, prog*1.9 - .05, front);
+      float edge = (1. - abs(m*2. - 1.));
+      vec2 wob = vec2(fbm(uv*8. + time), fbm(uv*8. - time)) - .5;
+      vec4 a = texture2D(tA, cover(uv + wob*edge*.08*prog, sA));
+      vec4 b = texture2D(tB, cover(uv - wob*edge*.08*(1.-prog), sB));
+      vec4 col = mix(b, a, m);
+      col.rgb += edge * vec3(.5, .9, .85) * .25;          // a teal glint on the wet edge
+      col.rgb *= 1. - .35*length(vUv - .5);                // vignette
+      gl_FragColor = col;
+    }`;
 
-    // drag with inertia, wheel to turn, slow drift when idle
-    let down = false, lx = 0, idle = 0;
-    addEventListener('pointerdown', (e) => { down = true; lx = e.clientX; st.v = 0; });
-    addEventListener('pointerup', () => { down = false; idle = performance.now(); });
-    addEventListener('pointermove', (e) => {
-      if (!down) { st.tilt = -8 + (e.clientY / innerHeight - .5) * 10; return; }
-      st.v = (e.clientX - lx) * .25; lx = e.clientX; idle = performance.now();
+  (async () => {
+    const tex = await Promise.all(frames.map((f) => load(f.src)));
+    const size = (t: Texture) => new Vec2((t.image as HTMLImageElement).naturalWidth, (t.image as HTMLImageElement).naturalHeight);
+    const uniforms = {
+      tA: { value: tex[0] }, tB: { value: tex[1] }, sA: { value: size(tex[0]) }, sB: { value: size(tex[1]) },
+      res: { value: new Vec2() }, mouse: { value: new Vec2(.5, .5) }, prog: { value: 0 }, time: { value: 0 }, push: { value: 0 },
+    };
+    const mesh = new Mesh(gl, { geometry: new Triangle(gl), program: new Program(gl, { vertex, fragment, uniforms }) });
+    const resize = () => { renderer.setSize(innerWidth, innerHeight); uniforms.res.value.set(innerWidth, innerHeight); };
+    addEventListener('resize', resize); resize();
+
+    let at = 0, busy = false;
+    const go = () => {
+      if (busy) return; busy = true;
+      const next = (at + 1) % tex.length;
+      uniforms.tA.value = tex[at]; uniforms.sA.value = size(tex[at]);
+      uniforms.tB.value = tex[next]; uniforms.sB.value = size(tex[next]);
+      uniforms.prog.value = 0;
+      gsap.to(uniforms.prog, { value: 1, duration: reduced ? .01 : 1.8, ease: 'power2.inOut', onComplete: () => {
+        at = next; busy = false;
+        num.textContent = String(at + 1).padStart(2, '0'); cap.textContent = frames[at].alt; canvas.setAttribute('aria-label', frames[at].alt);
+        tick();
+      } });
+    };
+    // first frame shows A fully: start with B = A
+    uniforms.tB.value = tex[0]; uniforms.sB.value = size(tex[0]); uniforms.prog.value = 1;
+
+    let timer: gsap.core.Tween | null = null;
+    const tick = () => { timer?.kill(); if (reduced) return; timer = gsap.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 4.5, ease: 'none', onComplete: go }); };
+    root.addEventListener('click', () => { timer?.kill(); go(); });
+
+    const target = new Vec2(.5, .5);
+    let lastMove = 0;
+    root.addEventListener('pointermove', (e) => {
+      target.set(e.clientX / innerWidth, 1 - e.clientY / innerHeight); lastMove = performance.now();
     });
-    addEventListener('wheel', (e) => { st.v -= e.deltaY * .02; idle = performance.now(); }, { passive: true });
-    gsap.ticker.add(() => {
-      if (performance.now() - idle > 2500) st.v += (-.12 - st.v) * .02; // drift
-      st.a += st.v;
-      if (!down) st.v *= .94;
-      render();
+    gsap.ticker.add((t) => {
+      uniforms.time.value = t;
+      uniforms.mouse.value.lerp(target, .08);
+      const want = reduced ? 0 : performance.now() - lastMove < 900 ? 1 : 0;
+      uniforms.push.value += (want - uniforms.push.value) * .05;
+      renderer.render({ scene: mesh });
     });
-  }
+
+    if (!reduced) gsap.from('.lq__name span', { yPercent: 100, duration: 1.5, ease: 'expo.out', stagger: .1 });
+    tick();
+  })();
 </script>

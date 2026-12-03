@@ -16,7 +16,7 @@ const { n, title, bg = '#0b0a09', fg = '#f1ece3' } = Astro.props;
   <body>
     <slot />
     <nav class="tpl" aria-label="Templates">
-      {[1, 2, 3, 4, 5].map((i) => <a href={`/templates/${i}`} aria-current={i === n ? 'page' : undefined}>{i}</a>)}
+      {Object.keys(import.meta.glob('/src/pages/templates/*.astro')).map((p) => Number(p.match(/(\d+)\.astro$/)![1])).sort((a, b) => a - b).map((i) => <a href={`/templates/${i}`} aria-current={i === n ? 'page' : undefined}>{i}</a>)}
       <span>{title}</span>
     </nav>
   </body>

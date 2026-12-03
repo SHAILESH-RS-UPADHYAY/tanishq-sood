@@ -1,78 +1,108 @@
 ---
-// Template 4 · Spotlight. A dark studio. The pointer is a light: it uncovers the portrait and fills the
-// outlined name wherever it falls. Brands run along the floor like a ticker.
+// Template 5 · Orbit. Fashion frames hang on a 3D ring around the name. Drag or scroll to turn it; the frame
+// facing you sets the page colour. AI images carry an AI-generated label.
 import { getImage } from 'astro:assets';
 import Shell from '../../components/templates/Shell.astro';
 import { img } from '../../lib/img';
-import { brands } from '../../data/site';
+import { swatch } from '../../lib/swatch';
 
-const portrait = (await getImage({ src: img('hero/portrait.jpg'), width: 1100, format: 'webp' })).src;
-const tick = [...brands, ...brands];
+const list: [string, string, boolean][] = [
+  ['hero/f2.jpg', 'Silhouette against a blue window', false],
+  ['ai/crimson-gown-arches.jpg', 'Red gown under stone arches', true],
+  ['hero/f4.jpg', 'Red dress, studio', false],
+  ['ai/golden-hour-garden-couture.jpg', 'Three dresses in a garden at golden hour', true],
+  ['hero/f5.jpg', 'Black gown on amber', false],
+  ['ai/parisian-couture.jpg', 'Pink tulle gown on a Paris street', true],
+  ['hero/f3.jpg', 'Trench coat portrait', false],
+  ['ai/twilight-rooftop-editorial.jpg', 'Striped gown on a rooftop at dusk', true],
+];
+const cards = await Promise.all(list.map(async ([p, alt, ai]) => ({
+  alt, ai, c: await swatch(p), src: (await getImage({ src: img(p), width: 520, format: 'webp' })).src,
+})));
 ---
-<Shell n={4} title="Spotlight" bg="#070707" fg="#ece6dc">
-  <main class="sp">
-    <div class="sp__stage">
-      <img class="sp__photo" src={portrait} alt="Black and white portrait of Tanishq Sood in a black suit, adjusting his glasses" />
-      <h1 class="sp__name" aria-label="Tanishq Sood">
-        <span class="sp__outline" aria-hidden="true">Tanishq<br />Sood</span>
-        <span class="sp__fill" aria-hidden="true">Tanishq<br />Sood</span>
-      </h1>
-      <div class="sp__dark" aria-hidden="true"></div>
+<Shell n={4} title="Orbit" bg={cards[0].c} fg="#f6f1ea">
+  <main class="ob">
+    <h1 class="ob__name"><span>Tanishq Sood</span></h1>
+    <div class="ob__scene">
+      <div class="ob__ring">
+        {cards.map((c, i) => (
+          <figure class="ob__card" style={`--i:${i};--n:${cards.length}`} data-c={c.c}>
+            <img src={c.src} alt={c.alt} draggable="false" />
+            {c.ai && <figcaption class="mono">AI-generated</figcaption>}
+          </figure>
+        ))}
+      </div>
     </div>
-    <p class="sp__meta mono">Creative Director · Webvory<br />Photographer since 2020</p>
-    <p class="sp__line serif">Built on instinct.<br />Informed by data.</p>
-    <div class="sp__tick" aria-label="Brands"><div class="sp__run">{tick.map((b) => <span>{b}</span>)}</div></div>
+    <p class="ob__roles">Creative Director<br />Photographer<br />Content Strategist</p>
+    <p class="ob__hex mono"><i></i><span>{cards[0].c}</span> · drag to turn</p>
   </main>
 </Shell>
 
 <style>
-  .sp { position: relative; height: 100svh; overflow: hidden; --x: 50%; --y: 45%; --r: 220px; }
-  .sp__stage { position: absolute; inset: 0; }
-  .sp__photo { position: absolute; right: 8vw; bottom: 0; height: 92%; width: auto; filter: contrast(1.15); }
-  .sp__name {
-    position: absolute; left: 4vw; top: 50%; translate: 0 -50%; font-weight: 900; font-stretch: 62%; text-transform: uppercase;
-    font-size: clamp(90px, 17vw, 290px); line-height: .8; letter-spacing: -.02em;
+  html { transition: background-color .8s; }
+  .ob { position: relative; height: 100svh; overflow: hidden; display: grid; place-items: center; touch-action: pan-y; cursor: grab; }
+  .ob:active { cursor: grabbing; }
+  .ob__name {
+    position: absolute; z-index: 1; font-weight: 900; font-stretch: 62%; text-transform: uppercase; white-space: nowrap;
+    font-size: clamp(70px, 14vw, 240px); letter-spacing: -.02em; line-height: 1; color: rgba(246,241,234,.92); mix-blend-mode: overlay;
   }
-  .sp__name span { display: block; }
-  .sp__outline { color: transparent; -webkit-text-stroke: 1.5px rgba(236,230,220,.6); position: relative; z-index: 3; }
-  .sp__fill {
-    position: absolute; inset: 0; z-index: 4; color: #f2c46d;
-    -webkit-mask: radial-gradient(circle var(--r) at var(--x) var(--y), #000 30%, transparent 72%);
-    mask: radial-gradient(circle var(--r) at var(--x) var(--y), #000 30%, transparent 72%);
+  .ob__scene { position: absolute; inset: 0; perspective: 1400px; display: grid; place-items: center; z-index: 2; }
+  .ob__ring { position: relative; width: clamp(150px, 15vw, 230px); aspect-ratio: 3 / 4; transform-style: preserve-3d; }
+  .ob__card {
+    position: absolute; inset: 0; margin: 0; backface-visibility: hidden; border-radius: 6px; overflow: hidden;
+    transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(clamp(300px, 34vw, 560px));
+    box-shadow: 0 30px 50px -25px rgba(0,0,0,.6);
   }
-  /* the room is dark except where the light falls */
-  .sp__dark { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle calc(var(--r) * 1.4) at var(--x) var(--y), transparent 0, rgba(7,7,7,.55) 45%, rgba(7,7,7,.94) 80%); }
-  .sp__meta { position: absolute; left: 4vw; top: 24px; line-height: 1.7; z-index: 2; }
-  .sp__line { position: absolute; right: 4vw; top: 24px; text-align: right; font-size: clamp(18px, 1.8vw, 26px); z-index: 2; }
-  .sp__tick { position: absolute; left: 0; right: 0; bottom: 64px; overflow: hidden; border-block: 1px solid rgba(236,230,220,.2); z-index: 2; }
-  .sp__run { display: flex; gap: 3rem; width: max-content; padding: 10px 0; animation: run 40s linear infinite; font-weight: 600; font-size: 15px; }
-  .sp__run span::after { content: '✦'; margin-left: 3rem; color: #f2c46d; }
-  @keyframes run { to { translate: -50% 0; } }
-  @media (max-width: 760px) { .sp__photo { right: -10vw; height: 70%; } .sp__line { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .sp__run { animation: none; } .sp { --r: 2000px; } }
+  .ob__card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .ob__card figcaption { position: absolute; left: 6px; top: 6px; padding: 3px 6px; border-radius: 3px; background: rgba(0,0,0,.65); color: #fff; font-size: 9px; }
+  .ob__roles { position: absolute; left: 28px; bottom: 76px; font-weight: 600; line-height: 1.4; z-index: 3; }
+  .ob__hex { position: absolute; right: 28px; bottom: 80px; display: flex; gap: 8px; align-items: center; z-index: 3; }
+  @media (max-width: 700px) { .ob__roles { display: none; } }
+  .ob__hex i { width: 10px; height: 10px; border-radius: 2px; background: currentColor; }
 </style>
 
 <script>
   import gsap from 'gsap';
-  const sp = document.querySelector<HTMLElement>('.sp')!;
-  const name = sp.querySelector<HTMLElement>('.sp__name')!;
+  const ring = document.querySelector<HTMLElement>('.ob__ring')!;
+  const cards = [...ring.querySelectorAll<HTMLElement>('.ob__card')];
+  const hex = document.querySelector('.ob__hex span')!;
+  const n = cards.length;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // one light position, eased, written to two coordinate spaces: the room and the name
-  const light = { x: innerWidth * .62, y: innerHeight * .4, r: 0 };
-  const paint = () => {
-    sp.style.setProperty('--x', `${light.x}px`); sp.style.setProperty('--y', `${light.y}px`); sp.style.setProperty('--r', `${light.r}px`);
-    const b = name.getBoundingClientRect();
-    name.style.setProperty('--x', `${light.x - b.left}px`); name.style.setProperty('--y', `${light.y - b.top}px`);
+  const st = { a: 0, v: 0, tilt: -8 };
+  let front = 0;
+
+  const render = () => {
+    ring.style.transform = `rotateX(${st.tilt}deg) rotateY(${st.a}deg)`;
+    const k = ((Math.round(-st.a / (360 / n)) % n) + n) % n;
+    if (k !== front) {
+      front = k;
+      const c = cards[k].dataset.c!;
+      document.documentElement.style.background = c;
+      document.body.style.background = c;
+      hex.textContent = c.toUpperCase();
+    }
   };
-  if (!reduced) {
-    // the light switches on, swings over to the name, then follows the pointer
-    gsap.timeline({ onUpdate: paint })
-      .to(light, { r: 240, duration: 1.2, ease: 'expo.out', onUpdate: paint })
-      .to(light, { x: innerWidth * .2, y: innerHeight * .45, duration: 1.6, ease: 'expo.inOut', onUpdate: paint }, .4);
-    gsap.from('.sp__photo', { opacity: 0, scale: 1.06, duration: 2, ease: 'expo.out' });
-    const tx = gsap.quickTo(light, 'x', { duration: .6, ease: 'power3', onUpdate: paint });
-    const ty = gsap.quickTo(light, 'y', { duration: .6, ease: 'power3', onUpdate: paint });
-    addEventListener('pointermove', (e) => { tx(e.clientX); ty(e.clientY); });
-    addEventListener('pointerdown', () => gsap.to(light, { r: 420, duration: .5, ease: 'expo.out', yoyo: true, repeat: 1, onUpdate: paint }));
-  } else paint();
+
+  if (reduced) { render(); }
+  else {
+    // the ring rises out of a flat stack and spins into place
+    gsap.from(st, { a: -540, tilt: -60, duration: 2.6, ease: 'expo.out', onUpdate: render });
+    gsap.from('.ob__name span', { letterSpacing: '0.6em', opacity: 0, duration: 2, ease: 'expo.out' });
+
+    // drag with inertia, wheel to turn, slow drift when idle
+    let down = false, lx = 0, idle = 0;
+    addEventListener('pointerdown', (e) => { down = true; lx = e.clientX; st.v = 0; });
+    addEventListener('pointerup', () => { down = false; idle = performance.now(); });
+    addEventListener('pointermove', (e) => {
+      if (!down) { st.tilt = -8 + (e.clientY / innerHeight - .5) * 10; return; }
+      st.v = (e.clientX - lx) * .25; lx = e.clientX; idle = performance.now();
+    });
+    addEventListener('wheel', (e) => { st.v -= e.deltaY * .02; idle = performance.now(); }, { passive: true });
+    gsap.ticker.add(() => {
+      if (performance.now() - idle > 2500) st.v += (-.12 - st.v) * .02; // drift
+      st.a += st.v;
+      if (!down) st.v *= .94;
+      render();
+    });
+  }
 </script>
