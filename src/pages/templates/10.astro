@@ -1,0 +1,141 @@
+---
+// Template 10 · Timeline Edit. The first screen is an edit bay that works: a viewer, a title track, a picture
+// track of real frames and an audio track. The playhead runs, the viewer cuts on each clip boundary, and the
+// timeline can be scrubbed by dragging. Space plays and pauses.
+import { getImage } from 'astro:assets';
+import Shell from '../../components/templates/Shell.astro';
+import { img } from '../../lib/img';
+
+const list = [
+  ['photos/6.jpg', 'Teal off-shoulder dress with lace', 2.4],
+  ['photos/img-20240612-wa0113-1.jpg', 'Red corset top and denim', 1.8],
+  ['photos/dsc01108-6.jpg', 'Editorial in a convenience store aisle', 2.8],
+  ['photos/dsc01108-7.jpg', 'Close on lit shelves of cans', 1.6],
+] as const;
+const clips = await Promise.all(list.map(async ([p, alt, dur]) => ({
+  alt, dur, full: (await getImage({ src: img(p), width: 1400, format: 'webp' })).src, thumb: (await getImage({ src: img(p), width: 200, format: 'webp' })).src,
+})));
+const total = clips.reduce((a, c) => a + c.dur, 0);
+---
+<Shell n={10} title="Timeline Edit" bg="#151617" fg="#d9dcdf">
+  <main class="tl" data-clips={JSON.stringify(clips)} data-total={total}>
+    <header class="tl__bar">
+      <span class="tl__dot"></span><b>Tanishq Sood</b><span class="mono">Sequence 01 · 25 fps</span>
+      <span class="mono tl__tc">00:00:00:00</span>
+    </header>
+
+    <section class="tl__viewer">
+      <div class="tl__screen">
+        {clips.map((c, i) => <img class:list={['tl__shot', { 'is-on': i === 0 }]} src={c.full} alt={c.alt} />)}
+        <h1 class="tl__title"><span>Tanishq Sood</span><small>Creative Director · Photographer · Shoots and edits reels</small></h1>
+        <div class="tl__flash" aria-hidden="true"></div>
+      </div>
+      <p class="mono tl__info"><span class="tl__clip">Clip 01</span> · Space to play or pause · drag the timeline to scrub</p>
+    </section>
+
+    <section class="tl__tracks" aria-label="Timeline">
+      <div class="tl__ruler" aria-hidden="true">{Array.from({ length: Math.ceil(total) + 1 }, (_, s) => <span style={`left:${(s / total) * 100}%`}>{String(s).padStart(2, '0')}s</span>)}</div>
+      <div class="tl__track"><i class="mono">V2</i><div class="tl__lane"><span class="tl__tclip" style="left:4%;width:70%">Title · Tanishq Sood</span></div></div>
+      <div class="tl__track tl__track--v1"><i class="mono">V1</i><div class="tl__lane">
+        {clips.map((c, i) => {
+          const left = clips.slice(0, i).reduce((a, d) => a + d.dur, 0);
+          return <span class="tl__vclip" style={`left:${(left / total) * 100}%;width:${(c.dur / total) * 100}%;background-image:url(${c.thumb})`}></span>;
+        })}
+      </div></div>
+      <div class="tl__track"><i class="mono">A1</i><div class="tl__lane"><canvas class="tl__wave"></canvas></div></div>
+      <div class="tl__head" aria-hidden="true"></div>
+    </section>
+  </main>
+</Shell>
+
+<style>
+  .tl { height: 100svh; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; padding: 10px 12px 70px; background: #151617; }
+  .tl__bar { display: flex; align-items: center; gap: 12px; padding: 6px 10px; background: #1d1f21; border-radius: 6px; font-size: 13px; }
+  .tl__dot { width: 9px; height: 9px; border-radius: 50%; background: #e5484d; box-shadow: 0 0 10px #e5484d; }
+  .tl__tc { margin-left: auto; color: #4fd1c5; font-size: 13px; }
+  .tl__viewer { min-height: 0; display: grid; grid-template-rows: 1fr auto; gap: 6px; }
+  .tl__screen { position: relative; min-height: 0; background: #000; border-radius: 4px; overflow: hidden; aspect-ratio: 16 / 9; height: 100%; justify-self: center; max-width: 100%; }
+  .tl__shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+  .tl__shot.is-on { opacity: 1; }
+  .tl__title { position: absolute; left: 5%; bottom: 8%; display: grid; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.5); }
+  .tl__title span { font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: clamp(44px, 8vw, 140px); line-height: .82; letter-spacing: -.02em; }
+  .tl__title small { font-size: 14px; font-weight: 500; margin-top: 8px; }
+  .tl__flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  .tl__info { text-align: center; opacity: .65; }
+  .tl__tracks { position: relative; overflow: clip; background: #1d1f21; border-radius: 6px; padding: 22px 8px 8px 44px; display: grid; gap: 4px; user-select: none; cursor: col-resize; touch-action: none; }
+  .tl__ruler { position: absolute; left: 44px; right: 8px; top: 4px; height: 14px; font: 9px 'Martian Mono Variable', monospace; opacity: .5; }
+  .tl__ruler span { position: absolute; translate: -50% 0; }
+  .tl__track { position: relative; display: flex; align-items: center; height: 40px; }
+  .tl__track--v1 { height: 56px; }
+  .tl__track i { position: absolute; left: -36px; font-style: normal; opacity: .6; }
+  .tl__lane { position: relative; flex: 1; height: 100%; background: #26282b; border-radius: 3px; }
+  .tl__tclip { position: absolute; top: 4px; bottom: 4px; background: #8a5cf6; border-radius: 3px; padding: 6px 8px; font-size: 11px; font-weight: 600; color: #fff; overflow: hidden; white-space: nowrap; }
+  .tl__vclip { position: absolute; top: 3px; bottom: 3px; border-radius: 3px; background: #2b6cb0 0 0 / auto 100% repeat-x; box-shadow: inset 0 0 0 2px #4299e1; }
+  .tl__wave { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tl__head { position: absolute; top: 4px; bottom: 6px; left: 44px; width: 2px; background: #e5484d; pointer-events: none; }
+  .tl__head::before { content: ''; position: absolute; top: 0; left: -6px; border: 7px solid transparent; border-top-color: #e5484d; }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  const root = document.querySelector<HTMLElement>('.tl')!;
+  const clips: { dur: number; alt: string }[] = JSON.parse(root.dataset.clips!);
+  const total = Number(root.dataset.total);
+  const shots = [...root.querySelectorAll<HTMLElement>('.tl__shot')];
+  const tracks = root.querySelector<HTMLElement>('.tl__tracks')!;
+  const head = root.querySelector<HTMLElement>('.tl__head')!;
+  const tc = root.querySelector('.tl__tc')!, clipLabel = root.querySelector('.tl__clip')!;
+  const flash = root.querySelector<HTMLElement>('.tl__flash')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // audio track: a deterministic waveform, louder at each cut
+  const wave = root.querySelector('canvas')!;
+  const drawWave = () => {
+    const r = wave.getBoundingClientRect(); wave.width = r.width * 2; wave.height = r.height * 2;
+    const c = wave.getContext('2d')!; c.fillStyle = '#38a169';
+    const cuts = clips.reduce<number[]>((a, d) => [...a, (a.at(-1) ?? 0) + d.dur], []);
+    for (let x = 0; x < wave.width; x += 3) {
+      const t = (x / wave.width) * total;
+      const near = Math.min(...cuts.map((k) => Math.abs(k - t)));
+      const a = (.25 + .35 * Math.abs(Math.sin(t * 9.1) * Math.sin(t * 2.3)) + .4 * Math.exp(-near * 6)) * wave.height * .45;
+      c.fillRect(x, wave.height / 2 - a, 2, a * 2);
+    }
+  };
+  drawWave(); addEventListener('resize', drawWave);
+
+  const two = (n: number) => String(Math.floor(n)).padStart(2, '0');
+  let t = 0, playing = !reduced, at = 0;
+  const show = () => {
+    const lane = root.querySelector<HTMLElement>('.tl__lane')!;
+    head.style.left = `${lane.offsetLeft + 8 + (t / total) * lane.offsetWidth}px`;
+    tc.textContent = `00:00:${two(t)}:${two((t % 1) * 25)}`;
+    let acc = 0, k = 0;
+    for (; k < clips.length - 1; k++) { acc += clips[k].dur; if (t < acc) break; }
+    if (k !== at) {
+      shots[at].classList.remove('is-on'); shots[k].classList.add('is-on'); at = k;
+      clipLabel.textContent = `Clip ${two(k + 1)}`;
+      if (!reduced) {
+        gsap.fromTo(flash, { opacity: .35 }, { opacity: 0, duration: .25 });
+        gsap.fromTo(shots[k], { scale: 1.08 }, { scale: 1, duration: clips[k].dur, ease: 'none' }); // slow push-in per clip
+      }
+    }
+  };
+  gsap.ticker.add((_, dt) => { if (playing) { t = (t + dt / 1000) % total; show(); } });
+  show();
+
+  // scrub: drag anywhere on the tracks
+  const seek = (e: PointerEvent) => {
+    const lane = root.querySelector<HTMLElement>('.tl__lane')!.getBoundingClientRect();
+    t = gsap.utils.clamp(0, total - .001, ((e.clientX - lane.left) / lane.width) * total); show();
+  };
+  let was = playing;
+  tracks.addEventListener('pointerdown', (e) => { was = playing; playing = false; tracks.setPointerCapture(e.pointerId); seek(e); });
+  tracks.addEventListener('pointermove', (e) => { if (tracks.hasPointerCapture(e.pointerId)) seek(e); });
+  tracks.addEventListener('pointerup', () => { playing = was; });
+  addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); playing = !playing; } });
+
+  if (!reduced) {
+    gsap.from('.tl__vclip, .tl__tclip', { scaleX: 0, transformOrigin: '0 50%', duration: .9, ease: 'expo.out', stagger: .08 });
+    gsap.from('.tl__title span', { clipPath: 'inset(0 100% 0 0)', duration: 1.4, ease: 'expo.inOut', delay: .3 });
+  }
+</script>
