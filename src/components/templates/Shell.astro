@@ -1,0 +1,41 @@
+---
+// Wrapper for the five home-page templates: fonts, a switcher between them, nothing else.
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/bodoni-moda/opsz-italic.css';
+import '@fontsource-variable/martian-mono/wdth.css';
+const { n, title, bg = '#0b0a09', fg = '#f1ece3' } = Astro.props;
+---
+<!doctype html>
+<html lang="en" style={`--bg:${bg};--fg:${fg}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`Template ${n} · ${title} · Tanishq Sood`}</title>
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <slot />
+    <nav class="tpl" aria-label="Templates">
+      {[1, 2, 3, 4, 5].map((i) => <a href={`/templates/${i}`} aria-current={i === n ? 'page' : undefined}>{i}</a>)}
+      <span>{title}</span>
+    </nav>
+  </body>
+</html>
+<style is:global>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); }
+  body { font-family: 'Archivo Variable', Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  h1, h2, p { margin: 0; }
+  .mono { font-family: 'Martian Mono Variable', monospace; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+  .serif { font-family: 'Bodoni Moda Variable', Georgia, serif; font-style: italic; }
+  .tpl {
+    position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 999; display: flex; gap: 4px; align-items: center;
+    padding: 5px; border-radius: 99px; background: rgba(15,14,13,.82); color: #f1ece3; backdrop-filter: blur(8px);
+    font: 600 12px 'Archivo Variable', sans-serif;
+  }
+  .tpl a { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; }
+  .tpl a[aria-current] { background: #f1ece3; color: #0b0a09; }
+  .tpl span { padding: 0 10px 0 6px; opacity: .7; }
+</style>

@@ -1,0 +1,108 @@
+---
+// Template 1 · Darkroom. A pinned film strip runs sideways with the scroll; each frame develops from
+// negative to positive as it reaches the centre. Grain, safelight red, frame numbers on the edge.
+import { getImage } from 'astro:assets';
+import Shell from '../../components/templates/Shell.astro';
+import { img } from '../../lib/img';
+
+const shots = [
+  ['photos/20221210-184410.jpg', 'Night platform under station lights'],
+  ['photos/20221207-145532.jpg', 'Station clock reading 14:55 over a crowd'],
+  ['photos/dsc01055.jpg', 'Ferris wheel lit in neon at night'],
+  ['photos/20241023-234355.jpg', 'Black and white night road'],
+  ['photos/dsc01061-1.jpg', 'Paan stall at night'],
+  ['photos/20220626-134022.jpg', 'View from an auto rickshaw'],
+];
+const frames = await Promise.all(shots.map(async ([src, alt]) => ({ alt, src: (await getImage({ src: img(src), width: 900, format: 'webp' })).src })));
+---
+<Shell n={1} title="Darkroom" bg="#0b0a09" fg="#efe8dc">
+  <main class="dk">
+    <section class="dk__pin">
+      <header class="dk__head">
+        <p class="mono">Tanishq Sood · Chandigarh</p>
+        <p class="mono dk__count">Frame <b>01</b> / 06</p>
+      </header>
+      <h1 class="dk__name"><span>Tanishq</span><span>Sood</span></h1>
+      <p class="dk__line serif">I started as a photographer obsessed with light.</p>
+      <div class="dk__strip">
+        {frames.map((f, i) => (
+          <figure class="dk__frame">
+            <span class="mono dk__edge">KODAK 400 · {String(i + 1).padStart(2, '0')}A</span>
+            <img src={f.src} alt={f.alt} loading={i < 3 ? 'eager' : 'lazy'} />
+          </figure>
+        ))}
+      </div>
+      <p class="mono dk__roles">Creative Director · Photographer · Content Strategist</p>
+    </section>
+  </main>
+  <div class="dk__grain" aria-hidden="true"></div>
+</Shell>
+
+<style>
+  .dk__pin { position: relative; height: 100svh; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; padding: 22px 28px 70px; }
+  .dk__pin::before { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 55%, rgba(179,18,30,.28), transparent 70%); }
+  .dk__head { position: relative; display: flex; justify-content: space-between; z-index: 3; }
+  .dk__count b { color: #e0333d; font-weight: 400; }
+  .dk__name {
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; z-index: 2; pointer-events: none;
+    font-weight: 900; font-stretch: 62%; text-transform: uppercase; font-size: 21vw; line-height: .8; letter-spacing: -.02em;
+    mix-blend-mode: difference; color: #efe8dc; padding-left: 2vw;
+  }
+  .dk__name span:last-child { align-self: flex-end; padding-right: 2vw; }
+  .dk__line { position: absolute; left: 28px; bottom: 70px; z-index: 3; font-size: clamp(18px, 2vw, 28px); max-width: 18ch; }
+  .dk__strip {
+    position: absolute; top: 50%; left: 0; display: flex; gap: 14px; padding: 26px 14px; translate: 0 -50%;
+    background: #141210; will-change: transform;
+    --hole: radial-gradient(circle, #0b0a09 45%, transparent 47%);
+    background-image: var(--hole), var(--hole); background-size: 26px 18px; background-repeat: repeat-x; background-position: 0 4px, 0 calc(100% - 4px);
+  }
+  .dk__frame { position: relative; margin: 0; width: min(38vw, 520px); aspect-ratio: 3 / 2; flex: none; }
+  .dk__frame img { width: 100%; height: 100%; object-fit: cover; filter: invert(1) hue-rotate(180deg) contrast(.9); }
+  .dk__edge { position: absolute; top: -20px; left: 0; color: #e0b15a; font-size: 9px; }
+  .dk__roles { position: absolute; right: 28px; bottom: 74px; z-index: 3; }
+  .dk__grain {
+    position: fixed; inset: -50%; pointer-events: none; z-index: 50; opacity: .14;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grain .5s steps(4) infinite;
+  }
+  @keyframes grain { 25% { translate: -3% 2%; } 50% { translate: 2% -4%; } 75% { translate: -1% 3%; } }
+  @media (max-width: 700px) { .dk__frame { width: 72vw; } .dk__roles { display: none; } .dk__name { font-size: 27vw; } .dk__head p:first-child { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .dk__grain { animation: none; } .dk__frame img { filter: none; } }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const strip = document.querySelector<HTMLElement>('.dk__strip')!;
+  const imgs = [...strip.querySelectorAll('img')];
+  const count = document.querySelector('.dk__count b')!;
+
+  if (!reduced) {
+    // opening: letters rise, the strip slides in
+    gsap.from('.dk__name span', { yPercent: 100, opacity: 0, duration: 1.4, ease: 'expo.out', stagger: .12 });
+    gsap.from(strip, { xPercent: 30, opacity: 0, duration: 1.6, ease: 'expo.out', delay: .2 });
+
+    const run = () => strip.scrollWidth - innerWidth;
+    gsap.to(strip, {
+      x: () => -run(), ease: 'none',
+      scrollTrigger: {
+        trigger: '.dk__pin', pin: true, start: 'top top', end: () => `+=${run() * 1.3}`, scrub: .8, invalidateOnRefresh: true,
+        onUpdate: () => {
+          // a frame develops (negative → positive) as it crosses the centre of the screen
+          let best = 0, bestD = 1e9;
+          imgs.forEach((im, i) => {
+            const r = im.getBoundingClientRect();
+            const d = Math.abs(r.left + r.width / 2 - innerWidth / 2);
+            const t = Math.max(0, 1 - d / (innerWidth * .45));
+            im.style.filter = `invert(${1 - t}) hue-rotate(${180 * (1 - t)}deg) contrast(${.9 + t * .2}) saturate(${.4 + t * .8})`;
+            if (d < bestD) { bestD = d; best = i; }
+          });
+          count.textContent = String(best + 1).padStart(2, '0');
+        },
+      },
+    });
+    ScrollTrigger.refresh();
+  }
+</script>

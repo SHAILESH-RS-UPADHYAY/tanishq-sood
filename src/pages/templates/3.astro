@@ -1,0 +1,87 @@
+---
+// Template 3 · Trail. Black page, a giant name in difference blend. Moving the pointer leaves a trail of his
+// still-life and product photographs that pop in and fall away. Touch and idle get an automatic loop.
+import { getImage } from 'astro:assets';
+import Shell from '../../components/templates/Shell.astro';
+import { img } from '../../lib/img';
+
+const list = [
+  'photos/20201201-192841-1.jpg', 'photos/20201201-190732.jpg', 'photos/20230110-224054.jpg', 'photos/img-1740.jpg',
+  'pdf/p16-04.jpg', 'design/brand-kit.jpg', 'interiors/int-p01-01.jpg', 'photos/20220502-214453.jpg', 'pdf/p13-02.jpg',
+];
+const srcs = await Promise.all(list.map(async (p) => (await getImage({ src: img(p), width: 480, format: 'webp' })).src));
+---
+<Shell n={3} title="Trail" bg="#0d0c0b" fg="#f3ede4">
+  <main class="tr" data-srcs={JSON.stringify(srcs)}>
+    <div class="tr__layer" aria-hidden="true"></div>
+    <h1 class="tr__name"><span class="tr__w">Tanishq</span><span class="tr__w">Sood</span></h1>
+    <p class="tr__hint mono">Move the cursor · stills, product, interiors</p>
+    <ul class="tr__roles">
+      <li>Creative Director</li><li>Photographer</li><li>Content Strategist</li>
+    </ul>
+    <p class="tr__count mono"><span>00</span> frames</p>
+  </main>
+</Shell>
+
+<style>
+  .tr { position: relative; height: 100svh; overflow: hidden; cursor: crosshair; }
+  .tr__layer { position: absolute; inset: 0; }
+  .tr__layer img { position: absolute; width: clamp(140px, 16vw, 240px); aspect-ratio: 4 / 5; object-fit: cover; translate: -50% -50%; will-change: transform, opacity; }
+  .tr__name {
+    position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; z-index: 2;
+    mix-blend-mode: difference; color: #fff; font-weight: 900; font-stretch: 62%; text-transform: uppercase;
+    font-size: clamp(96px, 19vw, 320px); line-height: .78; letter-spacing: -.02em;
+  }
+  .tr__w { display: block; overflow: clip; }
+  .tr__hint { position: absolute; left: 24px; top: 22px; opacity: .6; }
+  .tr__roles { position: absolute; right: 24px; top: 18px; margin: 0; padding: 0; list-style: none; text-align: right; font-weight: 600; font-size: 15px; line-height: 1.5; z-index: 3; }
+  .tr__count { position: absolute; left: 24px; bottom: 76px; }
+  .tr__count span { color: #ff5a3c; }
+  @media (max-width: 700px) { .tr__hint { display: none; } }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  const root = document.querySelector<HTMLElement>('.tr')!;
+  const layer = root.querySelector<HTMLElement>('.tr__layer')!;
+  const srcs: string[] = JSON.parse(root.dataset.srcs!);
+  const counter = root.querySelector('.tr__count span')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  srcs.forEach((s) => { new Image().src = s; });
+
+  gsap.from('.tr__w', { yPercent: 100, duration: 1.4, ease: 'expo.out', stagger: .1 });
+
+  let k = 0, n = 0, last = { x: 0, y: 0 };
+  function drop(x: number, y: number) {
+    const im = document.createElement('img');
+    im.src = srcs[k++ % srcs.length];
+    im.alt = '';
+    im.style.left = `${x}px`; im.style.top = `${y}px`;
+    layer.appendChild(im);
+    counter.textContent = String(++n).padStart(2, '0');
+    // pops in with a twist, holds, then falls and fades
+    gsap.timeline({ onComplete: () => im.remove() })
+      .fromTo(im, { scale: .3, rotate: gsap.utils.random(-14, 14), opacity: 0 }, { scale: 1, rotate: 0, opacity: 1, duration: .5, ease: 'expo.out' })
+      .to(im, { y: 120, scale: .7, opacity: 0, duration: .8, ease: 'power3.in' }, .9);
+  }
+
+  if (reduced) {
+    // a still grid instead of a trail
+    srcs.slice(0, 5).forEach((_, i) => drop(innerWidth * (.15 + i * .175), innerHeight * (i % 2 ? .3 : .7)));
+    gsap.globalTimeline.timeScale(100);
+  } else {
+    root.addEventListener('pointermove', (e) => {
+      if (Math.hypot(e.clientX - last.x, e.clientY - last.y) < 90) return;
+      last = { x: e.clientX, y: e.clientY };
+      drop(e.clientX, e.clientY);
+    });
+    // nobody moving the pointer (or a phone): draw a slow figure eight
+    let idle = 0, t = 0;
+    root.addEventListener('pointermove', () => { idle = performance.now(); });
+    setInterval(() => {
+      if (performance.now() - idle < 2000) return;
+      t += .35;
+      drop(innerWidth * (.5 + Math.sin(t) * .32), innerHeight * (.5 + Math.sin(t * 2) * .22));
+    }, 160);
+  }
+</script>
