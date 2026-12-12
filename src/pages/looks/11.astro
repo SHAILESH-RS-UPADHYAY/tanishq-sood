@@ -1,0 +1,155 @@
+---
+// Look 11 · Constellation, light. A daylight version of Look 3 (which stays as it is). Same fly-through field of
+// photographs, on warm paper instead of the dark. Added: prints carry a white border, hovering one lifts it and
+// shows its caption, clicking flies it to the centre for a full look, and a depth gauge on the right edge shows
+// how far into the field you are.
+import { getImage } from 'astro:assets';
+import Look from '../../components/looks/Look.astro';
+import { img } from '../../lib/img';
+
+const list = [
+  ['hero/f1.jpg', 'Green gown on a peach backdrop'], ['pdf/p09-01.jpg', 'Red dress against macrame'],
+  ['photos/dsc00523-2.jpg', 'Portrait against a brick wall'], ['photos/20240330-062850.jpg', 'Lone tree under a storm sky'],
+  ['pdf/p16-04.jpg', 'Navy oxfords with red flowers'], ['photos/dsc01108-1.jpg', 'Profile beside a lit drinks fridge'],
+  ['hero/f3.jpg', 'Trench coat over a black dress'], ['photos/20230110-224054.jpg', 'A pocket watch among white flowers'],
+  ['pdf/p21-02.jpg', 'Leaves in black and white'], ['photos/6.jpg', 'Teal off-shoulder dress'],
+  ['photos/20220626-134022.jpg', 'Riding in an auto rickshaw'], ['pdf/p12-01.jpg', 'Bat-wing bow tie with studs'],
+  ['pdf/p14-02.jpg', 'Portrait in white on a woven rug'], ['photos/20240329-071754.jpg', 'Hills over a river valley'],
+  ['pdf/p09-03.jpg', 'Caramel fabric thrown in the air'], ['pdf/p21-03.jpg', 'Cyclists on an open road in black and white'],
+] as const;
+const frames = await Promise.all(list.map(async ([p, alt]) => ({
+  alt, src: (await getImage({ src: img(p), width: 560, format: 'webp' })).src, big: (await getImage({ src: img(p), width: 1400, format: 'webp' })).src,
+})));
+---
+<Look n={11} title="Constellation, light" bg="#f2ede4" fg="#1a1714">
+  <main class="cl">
+    <div class="cl__world">
+      {frames.map((f, i) => (
+        <figure class="cl__f">
+          <button type="button" class="cl__b" data-big={f.big} aria-label={`Open: ${f.alt}`}><img src={f.src} alt={f.alt} loading="eager" /></button>
+          <figcaption>{f.alt}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <h1 class="cl__name"><span>Tanishq</span><span class="cl__it">Sood</span></h1>
+    <p class="cl__sub mono">Creative Director · Photographer · Content Strategist · Chandigarh</p>
+    <p class="cl__hint mono">Scroll to travel · click a print</p>
+    <div class="cl__gauge" aria-hidden="true"><i></i><b class="mono">0000</b></div>
+    <div class="cl__view" hidden><img alt="" /><p></p></div>
+  </main>
+</Look>
+
+<style>
+  .cl { position: relative; height: 100svh; overflow: hidden; perspective: 900px; touch-action: none;
+    background: radial-gradient(70% 70% at 50% 45%, #fbf8f2, #ebe4d7 80%); }
+  .cl::before { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 6; opacity: .3; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E"); }
+  .cl__world { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+  .cl__f { position: absolute; margin: 0; left: 0; top: 0; width: clamp(110px, 14vw, 230px); translate: -50% -50%; will-change: transform, opacity; }
+  .cl__b { display: block; width: 100%; padding: 7px 7px 7px; border: 0; background: #fffdf8; cursor: zoom-in;
+    box-shadow: 0 1px 1px rgba(0,0,0,.06), 0 26px 50px -24px rgba(70,50,30,.45); transition: transform .5s cubic-bezier(.16,1,.3,1), box-shadow .5s; }
+  .cl__b img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .cl__b:hover, .cl__b:focus-visible { transform: translateY(-10px) scale(1.06); box-shadow: 0 2px 2px rgba(0,0,0,.06), 0 40px 60px -24px rgba(70,50,30,.55); outline: none; }
+  .cl__f figcaption { position: absolute; left: 0; right: 0; top: calc(100% + 8px); text-align: center; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 15px; opacity: 0; translate: 0 -6px; transition: opacity .4s, translate .4s; pointer-events: none; }
+  .cl__f:hover figcaption, .cl__f:focus-within figcaption { opacity: .85; translate: 0 0; }
+  .cl__name {
+    position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; z-index: 5;
+    font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(70px, 12vw, 210px); line-height: .82; letter-spacing: -.03em; color: #1a1714;
+  }
+  .cl__name span { text-shadow: 0 0 40px rgba(242,237,228,.9); }
+  .cl__it { font-style: italic; color: #b2381f; }
+  .cl__sub { position: absolute; left: 50%; top: calc(50% + clamp(84px, 12vw, 200px)); translate: -50% 0; z-index: 5; white-space: nowrap; pointer-events: none; }
+  .cl__hint { position: absolute; left: 24px; top: 22px; opacity: .6; z-index: 5; }
+  .cl__gauge { position: absolute; right: 22px; top: 18%; bottom: 18%; width: 1px; background: rgba(26,23,20,.25); z-index: 5;
+    -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent); }
+  .cl__gauge::before { content: ''; position: absolute; inset: 0 -6px; background: repeating-linear-gradient(rgba(26,23,20,.3) 0 1px, transparent 1px 14px); width: 6px; }
+  .cl__gauge i { position: absolute; left: -5px; top: 0; width: 11px; height: 2px; background: #b2381f; }
+  .cl__gauge b { position: absolute; right: 12px; top: -6px; font-weight: 400; font-variant-numeric: tabular-nums; }
+  .cl__view { position: fixed; inset: 0; z-index: 900; display: grid; place-items: center; align-content: center; gap: 14px; cursor: zoom-out; background: rgba(242,237,228,0); }
+  .cl__view[hidden] { display: none; }
+  .cl__view img { max-width: 80vw; max-height: 76vh; background: #fffdf8; padding: 10px; box-shadow: 0 50px 90px -40px rgba(70,50,30,.6); }
+  .cl__view p { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 20px; }
+  @media (max-width: 700px) { .cl__sub { font-size: 9px; white-space: normal; width: 86vw; text-align: center; line-height: 1.7; } .cl__gauge { display: none; } }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  const root = document.querySelector<HTMLElement>('.cl')!;
+  const world = root.querySelector<HTMLElement>('.cl__world')!;
+  const cards = [...root.querySelectorAll<HTMLElement>('.cl__f')];
+  const gauge = root.querySelector<HTMLElement>('.cl__gauge i')!;
+  const gaugeNum = root.querySelector('.cl__gauge b')!;
+  const view = root.querySelector<HTMLElement>('.cl__view')!;
+  const vImg = view.querySelector('img')!, vCap = view.querySelector('p')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const GAP = 420, D = cards.length * GAP, NEAR = 700;
+  const spots = cards.map((_, i) => {
+    const a = i * 2.39996 + .6, r = .27 + (i % 3) * .07;
+    return { x: Math.cos(a) * r * innerWidth * (innerWidth < 700 ? 1.25 : 1), y: Math.sin(a) * r * innerHeight * 1.15, z: -i * GAP, rot: ((i * 29) % 12) - 6 };
+  });
+
+  const cam = { z: reduced ? 600 : -D * 1.6 };
+  let vel = 0, paused = false;
+  const tilt = { x: 0, y: 0 };
+  const render = () => {
+    if (!paused) { cam.z += vel; vel *= .92; }
+    spots.forEach((s, i) => {
+      const z = ((((s.z + cam.z) % D) + D) % D) - D + NEAR;
+      const fadeFar = gsap.utils.clamp(0, 1, (z + D - NEAR) / 900);
+      const fadeNear = gsap.utils.clamp(0, 1, (NEAR - z) / 500);
+      const o = Math.min(fadeFar, fadeNear);
+      cards[i].style.transform = `translate3d(${s.x}px, ${s.y}px, ${z}px) rotate(${s.rot}deg)`;
+      cards[i].style.opacity = String(o);
+      cards[i].style.pointerEvents = o > .5 ? 'auto' : 'none';
+      cards[i].style.filter = `blur(${Math.max(0, (-z - 1200) / 900).toFixed(2)}px)`;   // far prints sit in a light haze
+    });
+    world.style.transform = `rotateX(${tilt.y}deg) rotateY(${tilt.x}deg)`;
+    const p = ((cam.z % D) + D) % D / D;
+    gauge.style.top = `${p * 100}%`;
+    gaugeNum.style.top = `calc(${p * 100}% - 6px)`;
+    gaugeNum.textContent = String(Math.abs(Math.round(cam.z))).padStart(4, '0');
+  };
+  gsap.ticker.add(render);
+
+  const tx = gsap.quickTo(tilt, 'x', { duration: 1.2, ease: 'power3' });
+  const ty = gsap.quickTo(tilt, 'y', { duration: 1.2, ease: 'power3' });
+  addEventListener('pointermove', (e) => { tx((e.clientX / innerWidth - .5) * 14); ty(-(e.clientY / innerHeight - .5) * 10); });
+  addEventListener('wheel', (e) => { if (view.hidden) vel += e.deltaY * .12; }, { passive: true });
+  let ly = 0;
+  root.addEventListener('touchstart', (e) => { ly = e.touches[0].clientY; }, { passive: true });
+  root.addEventListener('touchmove', (e) => { vel += (ly - e.touches[0].clientY) * .5; ly = e.touches[0].clientY; }, { passive: true });
+
+  // click a print: it flies from its place in the field to the centre; click again to send it back
+  let from: HTMLImageElement | null = null;
+  root.querySelectorAll<HTMLButtonElement>('.cl__b').forEach((b) => b.addEventListener('click', () => {
+    from = b.querySelector('img')!;
+    const r = from.getBoundingClientRect();
+    vImg.src = b.dataset.big!; vImg.alt = from.alt; vCap.textContent = from.alt;
+    view.hidden = false; paused = true;
+    if (reduced) return;
+    const t = vImg.getBoundingClientRect();
+    gsap.fromTo(vImg, { x: r.left + r.width / 2 - (t.left + t.width / 2), y: r.top + r.height / 2 - (t.top + t.height / 2), scale: r.width / t.width, rotate: -4 },
+      { x: 0, y: 0, scale: 1, rotate: 0, duration: .9, ease: 'expo.inOut' });
+    gsap.to(view, { backgroundColor: 'rgba(242,237,228,.92)', duration: .6 });
+    gsap.fromTo(vCap, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .6, delay: .5 });
+  }));
+  const close = () => {
+    if (view.hidden || !from) return;
+    const done = () => { view.hidden = true; paused = false; gsap.set([vImg, view, vCap], { clearProps: 'all' }); };
+    if (reduced) return done();
+    const r = from.getBoundingClientRect(), t = vImg.getBoundingClientRect();
+    gsap.to(vCap, { opacity: 0, duration: .2 });
+    gsap.to(view, { backgroundColor: 'rgba(242,237,228,0)', duration: .6 });
+    gsap.to(vImg, { x: r.left + r.width / 2 - (t.left + t.width / 2), y: r.top + r.height / 2 - (t.top + t.height / 2), scale: r.width / t.width, duration: .7, ease: 'expo.inOut', onComplete: done });
+  };
+  view.addEventListener('click', close);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+  if (!reduced) {
+    gsap.to(cam, { z: 600, duration: 4.2, ease: 'expo.inOut' });
+    gsap.from('.cl__name span', { opacity: 0, filter: 'blur(20px)', scale: 1.5, duration: 1.8, ease: 'expo.out', stagger: .15, delay: 2.9 });
+    gsap.from('.cl__sub, .cl__hint, .cl__gauge', { opacity: 0, duration: 1, stagger: .1, delay: 3.6 });
+    gsap.ticker.add(() => { if (!paused && Math.abs(vel) < .4) cam.z += .35; });
+  }
+</script>
