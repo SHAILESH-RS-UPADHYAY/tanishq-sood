@@ -1,110 +1,127 @@
 ---
-// Look 1 · Long Road. From the poster Tanishq pinned (Brad Mead, "The road is long / the time is short"): a
-// cinematic still on top with the name in giant red condensed type, a solid red block below with the rest of the
-// name in black, and tiny red marginalia down the right edge. Opening: the frame opens like a letterbox, the red
-// block rises, the type slams in line by line. Then the still changes every few seconds behind a red wipe.
+// Look 1 · Red Print. From the poster Tanishq pinned (Brad Mead) and the red/black/cream boards: a fashion
+// photograph printed as a two-ink riso poster, red and black on cream paper. The first name sits behind the
+// poster, the surname crosses in front of it. Opening: the paper unrolls, the red ink lands, the black ink lands
+// out of register and slides into place. Every few seconds the next print is pulled the same way. The poster
+// tilts toward the pointer with a sheen across the paper.
 import { getImage } from 'astro:assets';
 import Look from '../../components/looks/Look.astro';
 import { img } from '../../lib/img';
 
 const list = [
-  ['photos/20240330-120629-2.jpg', 'Mountain road under low cloud', 'Road · Himachal · 2024'],
-  ['photos/20241023-234355.jpg', 'An empty road at night under street lights', 'Night road · 2024'],
-  ['photos/20221210-184410.jpg', 'A railway platform at dusk', 'Platform · dusk · 2022'],
-  ['photos/20220731-094544.jpg', 'Flat lake under a grey sky', 'Lake · grey · 2022'],
-];
-const stills = await Promise.all(list.map(async ([p, alt, cap]) => ({ alt, cap, src: (await getImage({ src: img(p), width: 1900, format: 'webp' })).src })));
+  ['hero/f5.jpg', 'Black gown mid-turn on a peach backdrop', 'Black gown'],
+  ['pdf/p05-03.jpg', 'Green and black gown spread on the floor', 'Green gown'],
+  ['pdf/p09-03.jpg', 'Caramel fabric thrown in the air', 'Caramel drape'],
+  ['hero/f3.jpg', 'Trench coat over a black dress', 'Trench'],
+] as const;
+const prints = await Promise.all(list.map(async ([p, alt, cap]) => ({ alt, cap, src: (await getImage({ src: img(p), width: 1100, format: 'webp' })).src })));
 ---
-<Look n={1} title="Long Road" bg="#d3140f" fg="#0b0a09">
-  <main class="lr" data-stills={JSON.stringify(stills)}>
-    <section class="lr__top">
-      <div class="lr__frame">
-        {stills.map((s, i) => <img class:list={['lr__img', { 'is-on': i === 0 }]} src={s.src} alt={s.alt} />)}
-        <div class="lr__wipe" aria-hidden="true"></div>
-      </div>
-      <h1 class="lr__a" aria-label="Tanishq Sood"><span class="lr__l">Tanishq</span></h1>
-      <ul class="lr__marg mono" aria-hidden="true"><li>CD</li><li>Ph</li><li>Shoot</li><li>Edit</li></ul>
-      <p class="lr__cap mono"><span class="lr__n">01</span>/0{stills.length} · <span class="lr__c">{stills[0].cap}</span></p>
-    </section>
-    <section class="lr__bot">
-      <p class="lr__b" aria-hidden="true"><span class="lr__l">Sood</span></p>
-      <div class="lr__meta">
-        <p class="mono">Creative Director</p>
-        <p class="mono">Photographer</p>
-        <p class="mono">Content Strategist</p>
-        <p class="mono">Chandigarh, IN</p>
-      </div>
-      <a class="lr__go mono" href="/archive">See the work →</a>
-    </section>
+<Look n={1} title="Red Print" bg="#ede6d8" fg="#131110">
+  <main class="rp" data-prints={JSON.stringify(prints)}>
+    <p class="rp__back" aria-hidden="true">Tanishq</p>
+
+    <div class="rp__stage">
+      <figure class="rp__poster">
+        <div class="rp__ink rp__ink--red"><img alt="" aria-hidden="true" src={prints[0].src} /></div>
+        <div class="rp__ink rp__ink--black"><img src={prints[0].src} alt={prints[0].alt} /></div>
+        <div class="rp__sheen" aria-hidden="true"></div>
+        <figcaption class="mono"><span>No. <b class="rp__n">01</b></span><span class="rp__c">{prints[0].cap}</span><span>Riso · 2 ink</span></figcaption>
+      </figure>
+    </div>
+
+    <h1 class="rp__front" aria-label="Tanishq Sood"><span aria-hidden="true">Sood</span></h1>
+
+    <ul class="rp__side mono" aria-hidden="true"><li>Creative Director</li><li>Photographer</li><li>Content Strategist</li></ul>
+    <p class="rp__loc mono">Chandigarh, IN<br />Fashion · Product · Live</p>
+    <a class="rp__go mono" href="/archive">Open the archive ↗</a>
   </main>
 </Look>
 
 <style>
-  .lr { height: 100svh; display: grid; grid-template-rows: 62fr 38fr; overflow: hidden; background: #d3140f; color: #0b0a09; }
-  .lr__top { position: relative; overflow: hidden; background: #0b0a09; }
-  .lr__frame { position: absolute; inset: 0; clip-path: inset(50% 0 50% 0); }
-  .lr__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; opacity: 0; filter: saturate(.75) contrast(1.08) sepia(.12) hue-rotate(-8deg); }
-  .lr__img.is-on { opacity: 1; }
-  .lr__wipe { position: absolute; inset: 0; background: #d3140f; transform: scaleY(0); transform-origin: 50% 100%; }
-  .lr__a, .lr__b {
-    font-family: 'Big Shoulders Display Variable', sans-serif; font-weight: 900; text-transform: uppercase;
-    line-height: .78; letter-spacing: -.01em; font-size: clamp(88px, 21vw, 360px);
+  .rp { position: relative; height: 100svh; overflow: hidden; display: grid; place-items: center; perspective: 1200px;
+    background: #ede6d8 radial-gradient(120% 80% at 50% 0%, #f6f1e7, transparent 60%); }
+  .rp::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); }
+  .rp__back, .rp__front {
+    position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; text-transform: uppercase; white-space: nowrap;
+    font-family: 'Big Shoulders Display Variable', sans-serif; font-weight: 900; line-height: .78; letter-spacing: -.01em;
   }
-  .lr__a { position: absolute; left: clamp(14px, 2.4vw, 36px); top: clamp(12px, 2vw, 28px); color: #e3170f; }
-  .lr__l { display: inline-block; }
-  .lr__a, .lr__b { overflow: hidden; padding-bottom: .04em; }
-  .lr__marg { position: absolute; right: 18px; top: 0; bottom: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: space-around; color: #ff3b2f; font-size: 11px; font-weight: 700; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
-  .lr__cap { position: absolute; left: clamp(14px, 2.4vw, 36px); bottom: 14px; color: #f1ece3; opacity: .85; }
-  .lr__bot { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: end; padding: 0 clamp(14px, 2.4vw, 36px) 58px; }
-  .lr__b { justify-self: end; grid-column: 1 / -1; grid-row: 1; align-self: start; margin-top: .02em; }
-  .lr__meta { grid-row: 1; grid-column: 1; align-self: end; display: grid; gap: 3px; }
-  .lr__go { grid-row: 1; grid-column: 2; align-self: end; border-bottom: 1.5px solid; padding-bottom: 2px; }
-  @media (max-width: 700px) {
-    .lr { grid-template-rows: 58fr 42fr; }
-    .lr__marg { display: none; }
-    .lr__bot { padding-bottom: 64px; } .lr__b { font-size: 34vw; }
+  .rp__back { top: 6vh; font-size: clamp(120px, 27vw, 470px); color: #d3140f; }
+  .rp__front { bottom: 8vh; z-index: 4; }
+  .rp__front span { display: inline-block; font-size: clamp(110px, 22vw, 380px); color: #131110; }
+  .rp__stage { position: relative; z-index: 2; margin-top: -14vh; height: min(64vh, 128vw); aspect-ratio: 3 / 4; transform-style: preserve-3d; }
+  .rp__poster { position: absolute; inset: 0; margin: 0; background: #f4efe5; padding: 4.5%; padding-bottom: 12%;
+    box-shadow: 0 2px 0 rgba(0,0,0,.04), 0 40px 80px -30px rgba(40,20,10,.45); transform-origin: 50% 0; }
+  .rp__ink { position: absolute; inset: 4.5% 4.5% 12% 4.5%; overflow: hidden; }
+  .rp__ink img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.35); }
+  /* red ink: the photo's light parts become red. Black ink: only the deep shadows, multiplied on top */
+  .rp__ink--red { background: #d3140f; }
+  .rp__ink--red img { mix-blend-mode: multiply; filter: grayscale(1) contrast(1.1) brightness(1.35); }
+  .rp__ink--black { mix-blend-mode: multiply; }
+  .rp__ink--black img { filter: grayscale(1) contrast(1.5) brightness(1.3); }
+  .rp__sheen { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) var(--sx, 45%), transparent 62%); }
+  .rp__poster figcaption { position: absolute; left: 4.5%; right: 4.5%; bottom: 3.6%; display: flex; justify-content: space-between; font-size: 9px; color: #d3140f; }
+  .rp__side { position: absolute; left: clamp(14px, 2.4vw, 36px); top: 50%; translate: 0 -50%; list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; z-index: 5; }
+  .rp__loc { position: absolute; right: clamp(14px, 2.4vw, 36px); top: 50%; translate: 0 -50%; text-align: right; line-height: 1.7; z-index: 5; }
+  .rp__go { position: absolute; right: clamp(14px, 2.4vw, 36px); top: 22px; z-index: 5; border-bottom: 1.5px solid; padding-bottom: 2px; }
+  @media (max-width: 760px) {
+    .rp__stage { height: auto; width: 74vw; margin-top: -6vh; }
+    .rp__side { top: 20px; translate: none; font-size: 9px; }
+    .rp__loc { display: none; }
+    .rp__back { top: 14vh; } .rp__front { bottom: 12vh; }
   }
 </style>
 
 <script>
   import gsap from 'gsap';
-  const root = document.querySelector<HTMLElement>('.lr')!;
-  const stills: { cap: string }[] = JSON.parse(root.dataset.stills!);
-  const imgs = [...root.querySelectorAll<HTMLElement>('.lr__img')];
-  const wipe = root.querySelector<HTMLElement>('.lr__wipe')!;
+  const root = document.querySelector<HTMLElement>('.rp')!;
+  const prints: { src: string; alt: string; cap: string }[] = JSON.parse(root.dataset.prints!);
+  const poster = root.querySelector<HTMLElement>('.rp__poster')!;
+  const red = root.querySelector<HTMLImageElement>('.rp__ink--red img')!;
+  const black = root.querySelector<HTMLImageElement>('.rp__ink--black img')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  prints.forEach((p) => { new Image().src = p.src; });
 
-  if (reduced) {
-    gsap.set('.lr__frame', { clipPath: 'inset(0% 0 0% 0)' });
-  } else {
-    // opening: red page, the frame opens like a letterbox, red block settles, the type slams in, marginalia ticks on
+  // a print run: red ink lands, black lands off register and slides into place
+  const pull = (tl: gsap.core.Timeline) => tl
+    .fromTo('.rp__ink--red', { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: .9, ease: 'expo.inOut' })
+    .fromTo('.rp__ink--black', { clipPath: 'inset(0 0 100% 0)', x: 14, y: -9 }, { clipPath: 'inset(0 0 0% 0)', duration: .9, ease: 'expo.inOut' }, '-=.55')
+    .to('.rp__ink--black', { x: 0, y: 0, duration: .7, ease: 'back.out(3)' }, '-=.15');
+
+  if (!reduced) {
+    // opening: the poster unrolls from the top, the name behind rises, the surname slams in front, then the first run
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    tl.from('.lr__bot', { yPercent: 100, duration: 1.1, ease: 'expo.inOut' })
-      .to('.lr__frame', { clipPath: 'inset(0% 0 0% 0)', duration: 1.4, ease: 'expo.inOut' }, .35)
-      .from('.lr__img.is-on', { scale: 1.35, duration: 2.4, ease: 'power3.out' }, .35)
-      .from('.lr__a .lr__l', { yPercent: 105, duration: 1.1 }, 1.05)
-      .from('.lr__b .lr__l', { yPercent: -105, duration: 1.1 }, 1.15)
-      .from('.lr__marg li', { xPercent: 140, opacity: 0, duration: .7, stagger: .07 }, 1.5)
-      .from('.lr__meta p, .lr__go, .lr__cap', { y: 14, opacity: 0, duration: .8, stagger: .05 }, 1.6);
+    tl.from('.rp__back', { yPercent: 40, opacity: 0, duration: 1.4 })
+      .from(poster, { rotateX: -92, opacity: 0, duration: 1.4, ease: 'expo.out' }, .25)
+      .set('.rp__ink', { clipPath: 'inset(0 0 100% 0)' }, 0);
+    pull(tl);
+    tl.from('.rp__front span', { yPercent: 110, duration: 1.1 }, 1.3)
+      .from('.rp__poster figcaption span, .rp__side li, .rp__loc, .rp__go', { opacity: 0, y: 8, duration: .6, stagger: .05 }, 1.9);
+
+    // tilt and sheen follow the pointer
+    const rx = gsap.quickTo(poster, 'rotateX', { duration: 1, ease: 'power3' });
+    const ry = gsap.quickTo(poster, 'rotateY', { duration: 1, ease: 'power3' });
+    addEventListener('pointermove', (e) => {
+      const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+      ry(x * 14); rx(-y * 10);
+      poster.style.setProperty('--sx', `${50 + x * 60}%`);
+    });
   }
 
-  // the still changes behind a red wipe that rises and falls, the counter keeps the order
+  // the next print is pulled every few seconds: the old one lifts, the new inks land
   let at = 0;
-  const next = () => {
-    const k = (at + 1) % imgs.length;
+  setInterval(() => {
+    at = (at + 1) % prints.length;
+    const p = prints[at];
     const swap = () => {
-      imgs[at].classList.remove('is-on'); imgs[k].classList.add('is-on'); at = k;
-      root.querySelector('.lr__n')!.textContent = String(k + 1).padStart(2, '0');
-      root.querySelector('.lr__c')!.textContent = stills[k].cap;
+      red.src = p.src; black.src = p.src; black.alt = p.alt;
+      root.querySelector('.rp__n')!.textContent = String(at + 1).padStart(2, '0');
+      root.querySelector('.rp__c')!.textContent = p.cap;
     };
     if (reduced) return swap();
-    gsap.timeline()
-      .set(wipe, { transformOrigin: '50% 100%' })
-      .to(wipe, { scaleY: 1, duration: .55, ease: 'expo.in' })
-      .add(swap)
-      .set(wipe, { transformOrigin: '50% 0%' })
-      .to(wipe, { scaleY: 0, duration: .8, ease: 'expo.out' })
-      .from(imgs[k], { scale: 1.12, duration: 3, ease: 'power2.out' }, '<');
-  };
-  setInterval(next, 4200);
+    const tl = gsap.timeline();
+    tl.to('.rp__ink', { clipPath: 'inset(100% 0 0% 0)', duration: .55, ease: 'expo.in', stagger: .06 }).add(swap);
+    pull(tl);
+  }, 5200);
 </script>
