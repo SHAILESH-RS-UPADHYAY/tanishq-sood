@@ -22,7 +22,7 @@ const modes = [
 <Look n={5} title="Three Hats" bg="#efebe3" fg="#151412">
   <main class="th" data-mode="design">
     <header class="th__top">
-      <p class="th__me">Tanishq Sood<br /><span class="mono">Creative Director · Chandigarh</span></p>
+      <h1 class="th__me">Tanishq Sood<br /><span class="mono">Creative Director · Chandigarh</span></h1>
       <div class="th__tabs" role="tablist" aria-label="Discipline">
         {modes.map((m, i) => <button type="button" role="tab" class="th__tab" data-mode={m.key} aria-selected={i === 0 ? 'true' : 'false'}>{m.label}</button>)}
       </div>
@@ -38,7 +38,7 @@ const modes = [
 <style>
   .th { height: 100svh; display: grid; grid-template-rows: auto 1fr; gap: 18px; padding: 20px clamp(14px, 2.6vw, 40px) 64px; overflow: hidden; }
   .th__top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 1rem; }
-  .th__me { font-weight: 700; font-size: 15px; line-height: 1.4; }
+  .th__me { margin: 0; font-weight: 700; font-size: 15px; line-height: 1.4; }
   .th__note { justify-self: end; text-align: right; }
   .th__tabs { display: flex; gap: clamp(10px, 2vw, 30px); }
   .th__tab {
