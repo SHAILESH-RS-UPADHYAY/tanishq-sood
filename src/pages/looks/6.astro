@@ -1,0 +1,106 @@
+---
+// Look 6 · Specimen. From pangrampangram.com: the name is set like a type foundry specimen. The letters are
+// windows onto a photograph, each letter swells in width and weight as the pointer passes over it like a wave,
+// and two real axis sliders (width, weight) drive the whole line. The opening types the specimen out: the axes
+// sweep from thin and narrow to fat and wide while the photograph slides through the counters.
+import { getImage } from 'astro:assets';
+import Look from '../../components/looks/Look.astro';
+import { img } from '../../lib/img';
+
+const photo = (await getImage({ src: img('photos/dsc01108-7.jpg'), width: 1800, format: 'webp' })).src;
+const letters = [...'TANISHQ'];
+---
+<Look n={6} title="Specimen" bg="#f4f1ea" fg="#141311">
+  <main class="sp" style={`--photo:url(${photo})`}>
+    <header class="sp__head mono">
+      <span>Specimen 06 — Tanishq Sood</span><span>Creative Director · Photographer · Content Strategist</span><span>Chandigarh, IN</span>
+    </header>
+
+    <h1 class="sp__name" aria-label="Tanishq Sood">
+      <span class="sp__row" aria-hidden="true">{letters.map((l) => <span class="sp__l">{l}</span>)}</span>
+      <span class="sp__row sp__row--2" aria-hidden="true">{[...'SOOD'].map((l) => <span class="sp__l">{l}</span>)}<em class="sp__aa">Aa</em></span>
+    </h1>
+
+    <section class="sp__foot">
+      <div class="sp__axes">
+        <label class="mono">Width <output class="sp__wv">100</output><input type="range" min="50" max="150" value="100" class="sp__w" /></label>
+        <label class="mono">Weight <output class="sp__gv">800</output><input type="range" min="100" max="900" value="800" class="sp__g" /></label>
+      </div>
+      <p class="sp__glyphs" aria-hidden="true">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br />abcdefghijklmnopqrstuvwxyz 0123456789 &amp;@?!</p>
+      <p class="sp__meta mono">Set in Anybody, variable<br />Photograph: lit shelves, 2024</p>
+    </section>
+  </main>
+</Look>
+
+<style>
+  .sp { height: 100svh; display: grid; grid-template-rows: auto 1fr auto; padding: 18px clamp(14px, 2.4vw, 36px) 64px; overflow: hidden; --w: 100; --g: 800; }
+  .sp__head { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #141311; padding-bottom: 10px; }
+  .sp__name { align-self: center; display: grid; background: var(--photo) var(--px, 50%) 50% / cover; -webkit-background-clip: text; background-clip: text; filter: saturate(1.2) contrast(1.08); line-height: .8; font-family: 'Anybody Variable', sans-serif; text-transform: uppercase; }
+  .sp__row { display: flex; justify-content: space-between; align-items: baseline; }
+  .sp__row--2 { justify-content: flex-start; gap: .02em; }
+  .sp__l {
+    --lw: 0; --lg: 0;
+    font-size: clamp(78px, 15.4vw, 270px); letter-spacing: -.02em;
+    font-stretch: calc((var(--w) + var(--lw)) * 1%); font-weight: calc(var(--g) + var(--lg));
+    color: transparent;
+  }
+  .sp__aa { margin-left: auto; align-self: center; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; text-transform: none; font-size: clamp(60px, 9vw, 150px); color: #d0331f; }
+  .sp__foot { display: grid; grid-template-columns: 1.1fr 2fr 1fr; gap: 1.5rem; align-items: end; border-top: 1px solid #141311; padding-top: 12px; }
+  .sp__axes { display: grid; gap: 10px; }
+  .sp__axes label { display: grid; grid-template-columns: 4.5rem 2.6rem 1fr; align-items: center; gap: 8px; }
+  .sp__axes input { accent-color: #d0331f; width: 100%; }
+  .sp__glyphs { font-family: 'Anybody Variable', sans-serif; font-size: clamp(13px, 1.3vw, 19px); line-height: 1.35; font-stretch: calc(var(--w) * 1%); font-weight: calc(var(--g) * .6); word-break: break-all; }
+  .sp__meta { text-align: right; line-height: 1.7; opacity: .7; }
+  @media (max-width: 760px) {
+    .sp__head span:nth-child(2) { display: none; }
+    .sp__l { font-size: 21vw; } .sp__row { justify-content: flex-start; } .sp__head span:nth-child(3) { display: none; } .sp__axes label { grid-template-columns: 4rem 2.4rem minmax(0, 1fr); } .sp__aa { font-size: 15vw; }
+    .sp__foot { grid-template-columns: 1fr; } .sp__glyphs, .sp__meta { display: none; }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  const root = document.querySelector<HTMLElement>('.sp')!;
+  const ls = [...root.querySelectorAll<HTMLElement>('.sp__l')];
+  const w = root.querySelector<HTMLInputElement>('.sp__w')!, g = root.querySelector<HTMLInputElement>('.sp__g')!;
+  const wv = root.querySelector('.sp__wv')!, gv = root.querySelector('.sp__gv')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const base = innerWidth < 760 ? 86 : 100;
+  const ax = { w: base, g: 800, px: 50 };
+  const paint = () => {
+    root.style.setProperty('--w', String(ax.w)); root.style.setProperty('--g', String(ax.g)); root.style.setProperty('--px', `${ax.px}%`);
+    w.value = String(Math.round(ax.w)); g.value = String(Math.round(ax.g));
+    wv.textContent = String(Math.round(ax.w)); gv.textContent = String(Math.round(ax.g));
+  };
+  w.addEventListener('input', () => { ax.w = +w.value; paint(); });
+  g.addEventListener('input', () => { ax.g = +g.value; paint(); });
+  paint();
+
+  // the wave: each letter swells by how close the pointer is, eased per letter
+  const targets = ls.map(() => ({ lw: 0, lg: 0 }));
+  const tweens = ls.map((l, i) => ({
+    w: gsap.quickTo(targets[i], 'lw', { duration: .7, ease: 'power3', onUpdate: () => l.style.setProperty('--lw', String(targets[i].lw)) }),
+    g: gsap.quickTo(targets[i], 'lg', { duration: .7, ease: 'power3', onUpdate: () => l.style.setProperty('--lg', String(targets[i].lg)) }),
+  }));
+  if (!reduced) {
+    addEventListener('pointermove', (e) => {
+      ls.forEach((l, i) => {
+        const r = l.getBoundingClientRect();
+        const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+        const k = Math.max(0, 1 - d / 420);
+        tweens[i].w(Math.min(50, 150 - ax.w) * k); tweens[i].g(Math.min(400, 900 - ax.g) * k * .8);
+      });
+      gsap.to(ax, { px: 30 + (e.clientX / innerWidth) * 40, duration: 1.2, ease: 'power3', onUpdate: paint, overwrite: 'auto' });
+    });
+
+    // opening: thin and narrow to fat and wide, letters drop in one by one, the photograph slides through
+    ax.w = 50; ax.g = 100; ax.px = 0; paint();
+    const tl = gsap.timeline();
+    tl.from(ls, { yPercent: 70, opacity: 0, duration: .9, ease: 'expo.out', stagger: .06 })
+      .to(ax, { w: base === 100 ? 150 : 100, g: 900, px: 80, duration: 1.4, ease: 'expo.inOut', onUpdate: paint }, .3)
+      .to(ax, { w: base, g: 800, px: 50, duration: 1.2, ease: 'expo.inOut', onUpdate: paint })
+      .from('.sp__aa', { scale: 0, rotate: -30, duration: 1, ease: 'back.out(2)' }, 1.2)
+      .from('.sp__head, .sp__foot', { opacity: 0, y: 12, duration: .8, stagger: .1 }, 1.4)
+      .from('.sp__head, .sp__foot', { borderColor: 'transparent', duration: .8 }, '<');
+  }
+</script>
