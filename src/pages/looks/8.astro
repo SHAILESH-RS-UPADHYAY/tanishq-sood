@@ -1,0 +1,143 @@
+---
+// Look 8 · Velocity Reel. From the 2026 Codrops WebGL galleries: live and night photographs on an endless
+// horizontal reel, rendered in WebGL (OGL) on a gently curved surface. Speed bends the frames and splits their
+// colour; at rest they sit straight. The opening throws the reel in from far right at full speed and lets it
+// settle. Scroll, drag or swipe to run it.
+import { getImage } from 'astro:assets';
+import Look from '../../components/looks/Look.astro';
+import { img } from '../../lib/img';
+
+const list = [
+  ['photos/20240921-212022.jpg', 'Performer lit from behind, Jameson Connects'],
+  ['photos/20230408-210053.jpg', 'Red lasers over a crowd, Czetan'],
+  ['photos/dsc01055.jpg', 'A ferris wheel at night'],
+  ['photos/20240921-194922.jpg', 'BHARG on stage'],
+  ['photos/dsc01061-1.jpg', 'A sweet stall lit up at a fair'],
+  ['photos/20241023-234355.jpg', 'An empty road at night'],
+  ['photos/20240921-212116-1.jpg', 'Singer and crowd under coloured light'],
+  ['pdf/p02-04.jpg', 'A crowd in silhouette at a concert'],
+] as const;
+const frames = await Promise.all(list.map(async ([p, alt]) => ({ alt, src: (await getImage({ src: img(p), width: 900, format: 'webp' })).src })));
+---
+<Look n={8} title="Velocity Reel" bg="#0c0b0a" fg="#f3eee6">
+  <main class="vr" data-frames={JSON.stringify(frames)}>
+    <p class="vr__back" aria-hidden="true">After dark</p>
+    <canvas class="vr__c" role="img" aria-label="A reel of live and night photographs"></canvas>
+    <h1 class="vr__name">Tanishq Sood</h1>
+    <p class="vr__sub mono">Live · Night · Road · Photographer, Chandigarh</p>
+    <p class="vr__speed mono">Speed <b>0.00</b></p>
+    <ul class="sr-only">{frames.map((f) => <li>{f.alt}</li>)}</ul>
+  </main>
+</Look>
+
+<style>
+  .vr { position: relative; height: 100svh; overflow: hidden; cursor: grab; touch-action: pan-y; }
+  .vr:active { cursor: grabbing; }
+  .vr__c { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .vr__back {
+    position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; white-space: nowrap;
+    font-family: 'Big Shoulders Display Variable', sans-serif; font-weight: 900; text-transform: uppercase; font-size: 24vw; line-height: 1;
+    color: transparent; -webkit-text-stroke: 1px rgba(243,238,230,.16);
+  }
+  .vr__name { position: absolute; left: clamp(16px, 3vw, 44px); top: 20px; z-index: 2; font-family: 'Italiana', Georgia, serif; font-size: clamp(30px, 3.6vw, 58px); line-height: 1; }
+  .vr__sub { position: absolute; left: clamp(16px, 3vw, 44px); bottom: 70px; z-index: 2; opacity: .7; }
+  .vr__speed { position: absolute; right: clamp(16px, 3vw, 44px); top: 30px; z-index: 2; opacity: .7; font-variant-numeric: tabular-nums; }
+  .vr__speed b { font-weight: 400; display: inline-block; min-width: 4ch; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (max-width: 700px) { .vr__sub { font-size: 9px; } }
+</style>
+
+<script>
+  import { Renderer, Camera, Transform, Plane, Program, Mesh, Texture } from 'ogl';
+  import gsap from 'gsap';
+  const root = document.querySelector<HTMLElement>('.vr')!;
+  const canvas = root.querySelector('canvas')!;
+  const frames: { src: string }[] = JSON.parse(root.dataset.frames!);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const speedOut = root.querySelector('.vr__speed b')!;
+
+  const renderer = new Renderer({ canvas, dpr: Math.min(devicePixelRatio, 2), alpha: true });
+  const gl = renderer.gl; gl.clearColor(0, 0, 0, 0);
+  const camera = new Camera(gl, { fov: 45 }); camera.position.z = 5;
+  const scene = new Transform();
+  const geometry = new Plane(gl, { widthSegments: 40, heightSegments: 20 });
+
+  const vertex = /* glsl */ `
+    attribute vec3 position; attribute vec2 uv;
+    uniform mat4 modelViewMatrix, projectionMatrix; uniform float uSpeed;
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      vec4 p = modelViewMatrix * vec4(position, 1.);
+      p.z -= p.x * p.x * .045;                                   // the reel runs on a shallow curve
+      p.y += sin(uv.x * 3.14159) * uSpeed * .9;                  // speed bows each frame
+      p.x += sin(uv.y * 3.14159) * uSpeed * .35;
+      gl_Position = projectionMatrix * p;
+    }`;
+  const fragment = /* glsl */ `
+    precision highp float;
+    uniform sampler2D tMap; uniform vec2 uImage, uPlane; uniform float uSpeed;
+    varying vec2 vUv;
+    void main() {
+      vec2 r = vec2(min((uPlane.x / uPlane.y) / (uImage.x / uImage.y), 1.), min((uPlane.y / uPlane.x) / (uImage.y / uImage.x), 1.));
+      vec2 uv = vec2(vUv.x * r.x + (1. - r.x) * .5, vUv.y * r.y + (1. - r.y) * .5);
+      float s = clamp(abs(uSpeed), 0., 1.) * .025;
+      vec3 col = vec3(texture2D(tMap, uv + vec2(s, 0.)).r, texture2D(tMap, uv).g, texture2D(tMap, uv - vec2(s, 0.)).b);
+      col *= 1. - .25 * length(vUv - .5);
+      gl_FragColor = vec4(col, 1.);
+    }`;
+
+  // plane size in world units: a tall frame, about 55% of the visible height
+  const viewH = 2 * Math.tan((45 * Math.PI) / 360) * 5;
+  let PH = viewH * .58, PW = PH * .74, GAP = PW * .16;
+  const meshes = frames.map((f) => {
+    const texture = new Texture(gl, { generateMipmaps: false });
+    const program = new Program(gl, { vertex, fragment, uniforms: { tMap: { value: texture }, uImage: { value: [1, 1] }, uPlane: { value: [PW, PH] }, uSpeed: { value: 0 } } });
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { texture.image = im; program.uniforms.uImage.value = [im.naturalWidth, im.naturalHeight]; };
+    im.src = f.src;
+    const mesh = new Mesh(gl, { geometry, program }); mesh.setParent(scene);
+    return mesh;
+  });
+
+  const resize = () => {
+    renderer.setSize(innerWidth, innerHeight);
+    camera.perspective({ aspect: innerWidth / innerHeight });
+    PH = viewH * (innerWidth < 700 ? .5 : .58); PW = PH * .74; GAP = PW * .16;
+    meshes.forEach((m) => { m.scale.set(PW, PH, 1); m.program.uniforms.uPlane.value = [PW, PH]; });
+  };
+  addEventListener('resize', resize); resize();
+
+  // scroll state: target is where input wants the reel, current eases toward it, speed is the difference
+  const s = { target: 0, current: reduced ? 0 : -60, speed: 0 };
+  const total = () => frames.length * (PW + GAP);
+  addEventListener('wheel', (e) => { s.target += (e.deltaY + e.deltaX) * .004; }, { passive: true });
+  let down = false, lx = 0;
+  root.addEventListener('pointerdown', (e) => { down = true; lx = e.clientX; });
+  addEventListener('pointerup', () => { down = false; });
+  addEventListener('pointermove', (e) => { if (!down) return; s.target -= (e.clientX - lx) * .012; lx = e.clientX; });
+
+  gsap.ticker.add(() => {
+    if (!down && !reduced) s.target += .004;                         // a slow idle drift
+    const prev = s.current;
+    s.current += (s.target - s.current) * (reduced ? 1 : .075);
+    s.speed += ((s.current - prev) * 2.2 - s.speed) * .2;
+    const T = total(), half = T / 2;
+    meshes.forEach((m, i) => {
+      let x = i * (PW + GAP) - s.current;
+      x = ((x + half) % T + T) % T - half;                             // wrap around forever
+      m.position.x = x;
+      m.program.uniforms.uSpeed.value = gsap.utils.clamp(-1.2, 1.2, s.speed);
+    });
+    speedOut.textContent = Math.abs(s.speed).toFixed(2);
+    renderer.render({ scene, camera });
+  });
+
+  if (!reduced) {
+    // opening: the reel is thrown in from far right; the current starts way behind the target and catches up
+    s.target = 0;
+    gsap.from('.vr__back', { opacity: 0, letterSpacing: '.3em', duration: 2.4, ease: 'expo.out' });
+    gsap.from('.vr__name', { clipPath: 'inset(0 100% 0 0)', duration: 1.4, ease: 'expo.inOut', delay: 1.2 });
+    gsap.from('.vr__sub, .vr__speed', { opacity: 0, y: 8, duration: .8, stagger: .1, delay: 1.8 });
+  }
+</script>
