@@ -1,0 +1,161 @@
+---
+// Look 7 · Shatter. Product and still-life work shown as a pane of glass. The opening assembles the first photograph
+// from shards that fly in from all around and lock together from the centre out. A click breaks the pane from the
+// point you clicked: the shards blow outward and fall, and the next photograph is already behind them.
+import { getImage } from 'astro:assets';
+import Look from '../../components/looks/Look.astro';
+import { img } from '../../lib/img';
+
+const list = [
+  ['pdf/p16-03.jpg', 'Embroidered oxford shoes on a wooden box', 'Oxfords, hand embroidered'],
+  ['pdf/p12-03.jpg', 'Four tooled leather belts', 'Tooled leather belts'],
+  ['pdf/p16-05.jpg', 'Skeleton and rose embroidered boots', 'Boots, skeleton and rose'],
+  ['pdf/p12-02.jpg', 'Butterfly bow tie with floral embroidery', 'Bow tie, butterflies'],
+  ['pdf/p13-01.jpg', 'Red cabbage being chopped on a teak board', 'Teak board, kitchen story'],
+] as const;
+const shots = await Promise.all(list.map(async ([p, alt, cap]) => ({ alt, cap, src: (await getImage({ src: img(p), width: 1400, format: 'webp' })).src })));
+---
+<Look n={7} title="Shatter" bg="#0d0e10" fg="#eef0f2">
+  <main class="sh" data-shots={JSON.stringify(shots)}>
+    <canvas class="sh__c" role="img" aria-label={shots[0].alt}></canvas>
+    <header class="sh__head">
+      <h1 class="sh__name">Tanishq Sood</h1>
+      <p class="sh__role mono">Product &amp; still life<br />Creative Director · Photographer</p>
+    </header>
+    <p class="sh__cap"><span class="mono sh__i">01 / 0{shots.length}</span><span class="sh__t">{shots[0].cap}</span></p>
+    <p class="sh__hint mono">Click to break the glass</p>
+  </main>
+</Look>
+
+<style>
+  .sh { position: relative; height: 100svh; overflow: hidden; cursor: crosshair; background: radial-gradient(70% 70% at 60% 50%, #1b1d21, #0d0e10 70%); }
+  .sh__c { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sh__head { position: absolute; left: clamp(16px, 3vw, 44px); top: 22px; z-index: 2; pointer-events: none; }
+  .sh__name { font-weight: 800; font-stretch: 125%; font-size: clamp(34px, 5.2vw, 88px); letter-spacing: -.045em; line-height: .9; mix-blend-mode: difference; color: #fff; }
+  .sh__role { margin-top: 12px; line-height: 1.7; opacity: .75; }
+  .sh__cap { position: absolute; left: clamp(16px, 3vw, 44px); bottom: 70px; z-index: 2; display: grid; gap: 6px; pointer-events: none; }
+  .sh__t { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: clamp(26px, 3vw, 46px); }
+  @media (max-width: 760px) { .sh .sh__hint { display: none; } }
+  .sh__hint { position: absolute; right: clamp(16px, 3vw, 44px); bottom: 70px; z-index: 2; opacity: .6; pointer-events: none; }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  const root = document.querySelector<HTMLElement>('.sh')!;
+  const shots: { src: string; alt: string; cap: string }[] = JSON.parse(root.dataset.shots!);
+  const canvas = root.querySelector('canvas')!;
+  const ctx = canvas.getContext('2d')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dpr = Math.min(devicePixelRatio, 2);
+  let W = 0, H = 0;
+
+  // the pane: a framed rectangle on the right two thirds (full width on phones)
+  const pane = () => innerWidth < 760
+    ? { x: W * .06, y: H * .2, w: W * .88, h: H * .55 }
+    : { x: W * .36, y: H * .1, w: W * .58, h: H * .8 };
+
+  // each photo is pre-rendered once, cover-fitted into the pane, on its own canvas
+  const images = shots.map((s) => { const im = new Image(); im.src = s.src; return im; });
+  const ready = (im: HTMLImageElement) => (im.complete && im.naturalWidth ? Promise.resolve() : new Promise((r) => (im.onload = r)));
+  const plates: HTMLCanvasElement[] = [];
+  const plate = (k: number) => {
+    const p = pane(), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d')!, im = images[k];
+    const r = Math.max(p.w / im.naturalWidth, p.h / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r;
+    x.beginPath(); x.rect(p.x, p.y, p.w, p.h); x.clip();
+    x.drawImage(im, p.x + (p.w - w) / 2, p.y + (p.h - h) / 2, w, h);
+    return (plates[k] = c);
+  };
+
+  // shards: a jittered grid, each cell cut on a diagonal into two triangles
+  type Shard = { pts: number[]; cx: number; cy: number; dx: number; dy: number; rot: number; s: number; a: number };
+  const cut = (): Shard[] => {
+    const p = pane(), cols = 9, rows = 7, v: number[][][] = [];
+    for (let j = 0; j <= rows; j++) { v[j] = []; for (let i = 0; i <= cols; i++) {
+      const edge = i === 0 || j === 0 || i === cols || j === rows;
+      v[j][i] = [p.x + (i / cols) * p.w + (edge ? 0 : (Math.random() - .5) * p.w / cols * .7), p.y + (j / rows) * p.h + (edge ? 0 : (Math.random() - .5) * p.h / rows * .7)];
+    } }
+    const out: Shard[] = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const a = v[j][i], b = v[j][i + 1], c = v[j + 1][i + 1], d = v[j + 1][i];
+      const tris = (i + j) % 2 ? [[a, b, c], [a, c, d]] : [[a, b, d], [b, c, d]];
+      tris.forEach((t) => {
+        const cx = (t[0][0] + t[1][0] + t[2][0]) / 3, cy = (t[0][1] + t[1][1] + t[2][1]) / 3;
+        out.push({ pts: t.flat(), cx, cy, dx: 0, dy: 0, rot: 0, s: 1, a: 1 });
+      });
+    }
+    return out;
+  };
+
+  let at = 0, shards: Shard[] = [], under = -1, busy = false;
+  const draw = () => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    if (under >= 0 && plates[under]) ctx.drawImage(plates[under], 0, 0, W, H);
+    const src = plates[at]; if (!src) return;
+    // at rest the pane is drawn whole, so no hairline seams show between shards
+    if (shards.every((s) => s.a === 1 && Math.abs(s.dx) + Math.abs(s.dy) < .5 && Math.abs(s.rot) < .002)) { ctx.drawImage(src, 0, 0, W, H); return; }
+    for (const s of shards) {
+      if (s.a <= 0) continue;
+      ctx.save(); ctx.globalAlpha = s.a;
+      ctx.translate(s.cx + s.dx, s.cy + s.dy); ctx.rotate(s.rot); ctx.scale(s.s, s.s); ctx.translate(-s.cx, -s.cy);
+      const q = s.pts; ctx.beginPath(); ctx.moveTo(q[0], q[1]); ctx.lineTo(q[2], q[3]); ctx.lineTo(q[4], q[5]); ctx.closePath();
+      ctx.save(); ctx.clip(); ctx.drawImage(src, 0, 0, W, H); ctx.restore();
+      ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = .8; ctx.stroke();
+      ctx.restore();
+    }
+  };
+
+  const setCap = (k: number) => {
+    root.querySelector('.sh__i')!.textContent = `${String(k + 1).padStart(2, '0')} / ${String(shots.length).padStart(2, '0')}`;
+    root.querySelector('.sh__t')!.textContent = shots[k].cap;
+    canvas.setAttribute('aria-label', shots[k].alt);
+  };
+
+  // opening: shards fly in from everywhere and lock together, the centre first
+  const assemble = (dur = 1.6) => {
+    const p = pane(), mx = p.x + p.w / 2, my = p.y + p.h / 2;
+    shards = cut();
+    if (reduced) return draw();
+    shards.forEach((s) => {
+      const ang = Math.atan2(s.cy - my, s.cx - mx) + (Math.random() - .5), far = Math.max(W, H) * (.5 + Math.random() * .6);
+      gsap.from(s, { dx: Math.cos(ang) * far, dy: Math.sin(ang) * far, rot: (Math.random() - .5) * 6, s: .3 + Math.random(), a: 0,
+        duration: dur, ease: 'expo.out', delay: Math.hypot(s.cx - mx, s.cy - my) / Math.max(W, H) * .9 });
+    });
+  };
+
+  // a click shatters from the point clicked; the next photograph waits underneath
+  const shatter = (x: number, y: number) => {
+    if (busy) return; busy = true;
+    const next = (at + 1) % shots.length;
+    ready(images[next]).then(() => {
+      plate(next); under = next; setCap(next);
+      shards.forEach((s) => {
+        const d = Math.hypot(s.cx - x, s.cy - y) + 1, ang = Math.atan2(s.cy - y, s.cx - x), f = 2600 / Math.sqrt(d);
+        gsap.to(s, { dx: Math.cos(ang) * f * 9, dy: Math.sin(ang) * f * 9 + H * .9, rot: (Math.random() - .5) * 8, s: .6, a: 0,
+          duration: 1.3 + Math.random() * .6, ease: 'power2.in', delay: d / 2600 });
+      });
+      gsap.delayedCall(reduced ? 0 : 2, () => { at = next; under = -1; shards = cut(); busy = false; });
+    });
+  };
+
+  const size = () => {
+    W = innerWidth; H = innerHeight; canvas.width = W * dpr; canvas.height = H * dpr;
+    plates.length = 0; images.forEach((im, k) => { if (im.complete && im.naturalWidth) plate(k); });
+    shards = cut();
+  };
+  addEventListener('resize', size);
+  gsap.ticker.add(draw);
+  root.addEventListener('click', (e) => shatter(e.clientX, e.clientY));
+
+  ready(images[0]).then(() => {
+    size(); plate(0); assemble();
+    images.forEach((im, k) => ready(im).then(() => plate(k)));
+    if (!reduced) {
+      gsap.from('.sh__name', { clipPath: 'inset(0 100% 0 0)', duration: 1.4, ease: 'expo.inOut', delay: .6 });
+      gsap.from('.sh__role, .sh__cap, .sh__hint', { opacity: 0, y: 10, duration: .8, stagger: .1, delay: 1.3 });
+      // breaks on its own now and then, from a random point, until someone clicks
+      let idle = window.setInterval(() => { const p = pane(); shatter(p.x + Math.random() * p.w, p.y + Math.random() * p.h); }, 5500);
+      root.addEventListener('click', () => clearInterval(idle), { once: true });
+    }
+  });
+</script>
