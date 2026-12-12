@@ -1,0 +1,97 @@
+---
+// Look 3 · Constellation. From constellations.icilalune.com: photographs float in a deep field. The opening is a
+// fly-through: the camera starts far behind the last frame and travels forward through all of them until the name
+// is left in the middle. Scrolling keeps travelling (it loops), the pointer tilts the whole field.
+import { getImage } from 'astro:assets';
+import Look from '../../components/looks/Look.astro';
+import { img } from '../../lib/img';
+
+const list = [
+  ['hero/f1.jpg', 'Green gown on a peach backdrop'], ['photos/20230408-210053.jpg', 'Red lasers over a crowd'],
+  ['photos/dsc00523-2.jpg', 'Portrait against a brick wall'], ['photos/20240330-062850.jpg', 'Lone tree under a storm sky'],
+  ['pdf/p16-05.jpg', 'Skeleton and rose embroidered boots'], ['photos/dsc01108-6.jpg', 'Editorial in a convenience store aisle'],
+  ['hero/f4.jpg', 'Red dress with fringe boots'], ['photos/dsc01055.jpg', 'A ferris wheel at night'],
+  ['pdf/p21-01.jpg', 'A spiral staircase in black and white'], ['photos/6.jpg', 'Teal off-shoulder dress'],
+  ['photos/20221207-145532.jpg', 'A metro station at 14:55'], ['pdf/p12-02.jpg', 'Butterfly bow tie'],
+  ['hero/f3.jpg', 'Trench coat over a black dress'], ['photos/20240921-212022.jpg', 'Performer under stage light'],
+  ['pdf/p09-03.jpg', 'Caramel fabric thrown in the air'], ['photos/20230101-014904.jpg', 'A silhouette by a blue window'],
+] as const;
+const frames = await Promise.all(list.map(async ([p, alt]) => ({ alt, src: (await getImage({ src: img(p), width: 640, format: 'webp' })).src })));
+---
+<Look n={3} title="Constellation" bg="#0a0a0c" fg="#efeae2">
+  <main class="cn">
+    <div class="cn__world">
+      {frames.map((f, i) => <figure class="cn__f" style={`--i:${i}`}><img src={f.src} alt={f.alt} loading="eager" /></figure>)}
+    </div>
+    <h1 class="cn__name"><span>Tanishq</span><span class="cn__it">Sood</span></h1>
+    <p class="cn__sub mono">Creative Director · Photographer · Content Strategist</p>
+    <p class="cn__hint mono">Scroll to travel · {frames.length} frames</p>
+    <p class="cn__depth mono" aria-hidden="true">z <span>0000</span></p>
+  </main>
+</Look>
+
+<style>
+  .cn { position: relative; height: 100svh; overflow: hidden; perspective: 900px; background: radial-gradient(60% 60% at 50% 50%, #17161a, #0a0a0c 75%); touch-action: none; }
+  .cn__world { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+  .cn__f { position: absolute; margin: 0; left: 0; top: 0; width: clamp(110px, 15vw, 250px); translate: -50% -50%; will-change: transform, opacity; }
+  .cn__f img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; box-shadow: 0 30px 60px -20px rgba(0,0,0,.8); }
+  .cn__name {
+    position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; z-index: 5;
+    font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(70px, 12vw, 210px); line-height: .82; letter-spacing: -.03em;
+    mix-blend-mode: difference; color: #fff;
+  }
+  .cn__it { font-style: italic; }
+  .cn__sub { position: absolute; left: 50%; top: calc(50% + clamp(84px, 12vw, 200px)); translate: -50% 0; z-index: 5; white-space: nowrap; mix-blend-mode: difference; color: #fff; }
+  .cn__hint { position: absolute; left: 24px; top: 22px; opacity: .6; }
+  .cn__depth { position: absolute; right: 24px; top: 22px; opacity: .6; font-variant-numeric: tabular-nums; }
+  @media (max-width: 700px) { .cn__sub { font-size: 8.5px; } }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  const root = document.querySelector<HTMLElement>('.cn')!;
+  const world = root.querySelector<HTMLElement>('.cn__world')!;
+  const cards = [...root.querySelectorAll<HTMLElement>('.cn__f')];
+  const depthOut = root.querySelector('.cn__depth span')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // each frame gets a spot on a golden-angle spiral that keeps the middle clear for the name
+  const GAP = 420, D = cards.length * GAP, NEAR = 700;
+  const spots = cards.map((_, i) => {
+    const a = i * 2.39996, r = .26 + (i % 3) * .07;
+    return { x: Math.cos(a) * r * innerWidth * (innerWidth < 700 ? 1.25 : 1), y: Math.sin(a) * r * innerHeight * 1.15, z: -i * GAP, rot: ((i * 37) % 14) - 7 };
+  });
+
+  const cam = { z: reduced ? 600 : -D * 1.6 }; // camera travel; the opening flies through the whole field
+  let vel = 0;
+  const tilt = { x: 0, y: 0 };
+  const render = () => {
+    cam.z += vel; vel *= .92;
+    spots.forEach((s, i) => {
+      const z = ((((s.z + cam.z) % D) + D) % D) - D + NEAR;   // wrap so the field never runs out
+      const fadeFar = gsap.utils.clamp(0, 1, (z + D - NEAR) / 900);
+      const fadeNear = gsap.utils.clamp(0, 1, (NEAR - z) / 500);
+      cards[i].style.transform = `translate3d(${s.x}px, ${s.y}px, ${z}px) rotate(${s.rot}deg)`;
+      cards[i].style.opacity = String(Math.min(fadeFar, fadeNear));
+    });
+    world.style.transform = `rotateX(${tilt.y}deg) rotateY(${tilt.x}deg)`;
+    depthOut.textContent = String(Math.abs(Math.round(cam.z))).padStart(4, '0');
+  };
+  gsap.ticker.add(render);
+
+  const tx = gsap.quickTo(tilt, 'x', { duration: 1.2, ease: 'power3' });
+  const ty = gsap.quickTo(tilt, 'y', { duration: 1.2, ease: 'power3' });
+  addEventListener('pointermove', (e) => { tx((e.clientX / innerWidth - .5) * 14); ty(-(e.clientY / innerHeight - .5) * 10); });
+  addEventListener('wheel', (e) => { vel += e.deltaY * .12; }, { passive: true });
+  let ly = 0;
+  root.addEventListener('touchstart', (e) => { ly = e.touches[0].clientY; }, { passive: true });
+  root.addEventListener('touchmove', (e) => { vel += (ly - e.touches[0].clientY) * .5; ly = e.touches[0].clientY; }, { passive: true });
+
+  if (!reduced) {
+    gsap.to(cam, { z: 600, duration: 4.2, ease: 'expo.inOut' });
+    gsap.from('.cn__name span', { opacity: 0, filter: 'blur(20px)', scale: 1.5, duration: 1.8, ease: 'expo.out', stagger: .15, delay: 2.9 });
+    gsap.from('.cn__sub, .cn__hint, .cn__depth', { opacity: 0, duration: 1, stagger: .1, delay: 3.6 });
+    // a slow drift forward so the field is always alive
+    gsap.ticker.add(() => { if (Math.abs(vel) < .4) cam.z += .35; });
+  }
+</script>

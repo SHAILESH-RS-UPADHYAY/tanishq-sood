@@ -1,0 +1,135 @@
+---
+// Look 4 · Film Gate. From filmmaker.framer.media and the cinema feel of the refs: the page is a projector. It
+// opens on a film leader counting down 3, 2, 1 with the sweeping hand, burns to white, and the first frame lands in
+// the gate. The strip then advances one frame at a time with a pull-down blur, the picture weaves slightly in the
+// gate, grain crawls and warm light leaks drift across the edge.
+import { getImage } from 'astro:assets';
+import Look from '../../components/looks/Look.astro';
+import { img } from '../../lib/img';
+
+const list = [
+  ['photos/20240921-212022.jpg', 'Performer lit from behind on stage'],
+  ['hero/f3.jpg', 'Trench coat over a black dress'],
+  ['photos/20221207-145532.jpg', 'A metro concourse with the clock at 14:55'],
+  ['photos/dsc00562.jpg', 'Portrait on a garden path at dusk'],
+  ['pdf/p15-03.jpg', 'Singer and crowd under stage light'],
+  ['photos/20221210-184410.jpg', 'A railway platform at dusk'],
+] as const;
+const frames = await Promise.all(list.map(async ([p, alt]) => ({ alt, src: (await getImage({ src: img(p), width: 1600, format: 'webp' })).src })));
+---
+<Look n={4} title="Film Gate" bg="#070605" fg="#efe6d6">
+  <main class="fg">
+    <div class="fg__leader" aria-hidden="true">
+      <div class="fg__sweep"></div>
+      <i class="fg__h"></i><i class="fg__v"></i>
+      <b class="fg__num">3</b>
+    </div>
+
+    <div class="fg__gate">
+      <div class="fg__strip">
+        {frames.map((f, i) => <figure class="fg__frame"><img src={f.src} alt={f.alt} /><span class="mono">{`TS 5219 · ${String(i * 16 + 12).padStart(3, '0')}`}</span></figure>)}
+      </div>
+      <canvas class="fg__grain" aria-hidden="true"></canvas>
+      <div class="fg__leak" aria-hidden="true"></div>
+    </div>
+
+    <h1 class="fg__title"><span>Tanishq</span> <span>Sood</span></h1>
+    <p class="fg__sub mono">Reel 01 · Creative Director · Photographer · Content Strategist</p>
+    <p class="fg__tc mono"><span class="fg__fr">01</span> / 0{frames.length} · 24 fps</p>
+    <div class="fg__flash" aria-hidden="true"></div>
+  </main>
+</Look>
+
+<style>
+  .fg { position: relative; height: 100svh; overflow: hidden; display: grid; place-items: center; background: #070605; }
+  .fg__gate {
+    position: relative; width: min(84vw, calc((100svh - 190px) * 1.66)); aspect-ratio: 1.66; overflow: hidden; border-radius: 14px / 18px;
+    box-shadow: 0 0 0 1px rgba(239,230,214,.06), 0 40px 120px -30px rgba(255,140,60,.18); margin-top: -40px;
+  }
+  .fg__strip { position: absolute; inset: 0; }
+  .fg__frame { position: absolute; inset: 0; margin: 0; }
+  .fg__frame img { width: 100%; height: 100%; object-fit: cover; filter: sepia(.18) contrast(1.08) saturate(.92); }
+  .fg__frame span { position: absolute; right: 12px; bottom: 10px; color: #ffb066; opacity: .55; font-size: 9px; }
+  .fg__grain { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: overlay; opacity: .22; pointer-events: none; }
+  .fg__leak { position: absolute; inset: -20%; pointer-events: none; mix-blend-mode: screen; opacity: .55;
+    background: radial-gradient(28% 40% at var(--lx, 92%) var(--ly, 20%), rgba(255,96,32,.9), transparent 70%), radial-gradient(20% 30% at 6% 86%, rgba(255,190,90,.55), transparent 70%); }
+  .fg__title {
+    position: absolute; left: 50%; bottom: 74px; translate: -50% 0; white-space: nowrap; z-index: 3;
+    font-family: 'Italiana', Georgia, serif; font-size: clamp(42px, 7.6vw, 128px); letter-spacing: .02em; line-height: 1; color: #efe6d6;
+  }
+  .fg__title span { display: inline-block; }
+  .fg__sub { position: absolute; left: 24px; top: 22px; opacity: .65; }
+  .fg__tc { position: absolute; right: 24px; top: 22px; opacity: .65; }
+  .fg__leader { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; background: #8c8376; color: #111; }
+  .fg__sweep { position: absolute; width: min(70vmin, 560px); aspect-ratio: 1; border-radius: 50%; border: 3px solid #111;
+    background: conic-gradient(rgba(0,0,0,.42) calc(var(--s, 0) * 1turn), transparent 0); box-shadow: 0 0 0 18px #8c8376, 0 0 0 21px #111; }
+  .fg__h, .fg__v { position: absolute; background: #111; }
+  .fg__h { left: 0; right: 0; height: 3px; } .fg__v { top: 0; bottom: 0; width: 3px; }
+  .fg__num { position: relative; font: 800 min(44vmin, 360px) / 1 'Archivo Variable', sans-serif; font-stretch: 70%; }
+  .fg__flash { position: absolute; inset: 0; z-index: 7; background: #fff6e8; opacity: 0; pointer-events: none; }
+  @media (max-width: 700px) { .fg__gate { width: 92vw; aspect-ratio: 4 / 5; } .fg__sub { display: none; } .fg__title { font-size: 13vw; } }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  const root = document.querySelector<HTMLElement>('.fg')!;
+  const gate = root.querySelector<HTMLElement>('.fg__gate')!;
+  const strip = root.querySelector<HTMLElement>('.fg__strip')!;
+  const frames = [...root.querySelectorAll<HTMLElement>('.fg__frame')];
+  const leader = root.querySelector<HTMLElement>('.fg__leader')!;
+  const num = root.querySelector('.fg__num')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // frames sit one above the other; only the current one and its neighbour are visible during a pull-down
+  let at = 0;
+  const place = () => frames.forEach((f, i) => { f.style.transform = `translateY(${(i - at) * 104}%)`; });
+  place();
+
+  // grain: a small noise tile redrawn every other frame and stretched over the gate
+  const grain = root.querySelector('canvas')!; grain.width = 480; grain.height = 300;
+  const g = grain.getContext('2d')!; const noise = g.createImageData(480, 300);
+  let tick = 0;
+  const drawGrain = () => {
+    if (tick++ % 2) return;
+    for (let i = 0; i < noise.data.length; i += 4) { const v = Math.random() * 255; noise.data[i] = noise.data[i + 1] = noise.data[i + 2] = v; noise.data[i + 3] = 255; }
+    g.putImageData(noise, 0, 0);
+  };
+
+  if (reduced) {
+    leader.remove(); drawGrain();
+  } else {
+    gsap.ticker.add(drawGrain);
+    // gate weave: the picture never sits perfectly still
+    gsap.ticker.add(() => { strip.style.translate = `${(Math.random() - .5) * 1.4}px ${(Math.random() - .5) * 1.8}px`; });
+    gsap.to(gate, { '--lx': '70%', '--ly': '60%', duration: 6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    gsap.to('.fg__leak', { opacity: .25, duration: 2.3, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+
+    // opening: leader counts 3 2 1 with the sweep, burns to white, the gate lands
+    const sweep = { s: 0 };
+    const tl = gsap.timeline();
+    ['3', '2', '1'].forEach((n) => {
+      tl.add(() => { num.textContent = n; })
+        .fromTo(sweep, { s: 0 }, { s: 1, duration: .75, ease: 'none', onUpdate: () => leader.style.setProperty('--s', String(sweep.s)) });
+    });
+    tl.to('.fg__flash', { opacity: 1, duration: .12 })
+      .add(() => leader.remove())
+      .to('.fg__flash', { opacity: 0, duration: 1.2, ease: 'power2.out' })
+      .from(gate, { scale: 1.25, filter: 'brightness(2.2) blur(6px)', duration: 1.4, ease: 'expo.out' }, '<')
+      .from('.fg__title span', { yPercent: 60, opacity: 0, filter: 'blur(10px)', duration: 1.2, ease: 'expo.out', stagger: .12 }, '-=.9')
+      .from('.fg__sub, .fg__tc', { opacity: 0, duration: .8 }, '-=.6');
+  }
+
+  // the strip advances one frame: a quick vertical pull with motion blur, then it settles in the gate
+  const advance = () => {
+    const prev = at; at = (at + 1) % frames.length;
+    root.querySelector('.fg__fr')!.textContent = String(at + 1).padStart(2, '0');
+    if (reduced) return place();
+    frames.forEach((f, i) => {
+      const from = (i - prev) * 104, to = (i - at) * 104;
+      const wrap = Math.abs(to - from) > 110; // the frame that loops back jumps without travelling
+      gsap.fromTo(f, { yPercent: 0, y: 0, transform: `translateY(${from}%)` }, { transform: `translateY(${to}%)`, duration: wrap ? 0 : .42, ease: 'power3.inOut' });
+    });
+    gsap.fromTo(strip, { filter: 'blur(0px)' }, { keyframes: [{ filter: 'blur(5px) brightness(1.3)', duration: .2 }, { filter: 'blur(0px) brightness(1)', duration: .3 }] });
+  };
+  setInterval(advance, reduced ? 5000 : 3200);
+</script>

@@ -1,0 +1,110 @@
+---
+// Look 1 · Long Road. From the poster Tanishq pinned (Brad Mead, "The road is long / the time is short"): a
+// cinematic still on top with the name in giant red condensed type, a solid red block below with the rest of the
+// name in black, and tiny red marginalia down the right edge. Opening: the frame opens like a letterbox, the red
+// block rises, the type slams in line by line. Then the still changes every few seconds behind a red wipe.
+import { getImage } from 'astro:assets';
+import Look from '../../components/looks/Look.astro';
+import { img } from '../../lib/img';
+
+const list = [
+  ['photos/20240330-120629-2.jpg', 'Mountain road under low cloud', 'Road · Himachal · 2024'],
+  ['photos/20241023-234355.jpg', 'An empty road at night under street lights', 'Night road · 2024'],
+  ['photos/20221210-184410.jpg', 'A railway platform at dusk', 'Platform · dusk · 2022'],
+  ['photos/20220731-094544.jpg', 'Flat lake under a grey sky', 'Lake · grey · 2022'],
+];
+const stills = await Promise.all(list.map(async ([p, alt, cap]) => ({ alt, cap, src: (await getImage({ src: img(p), width: 1900, format: 'webp' })).src })));
+---
+<Look n={1} title="Long Road" bg="#d3140f" fg="#0b0a09">
+  <main class="lr" data-stills={JSON.stringify(stills)}>
+    <section class="lr__top">
+      <div class="lr__frame">
+        {stills.map((s, i) => <img class:list={['lr__img', { 'is-on': i === 0 }]} src={s.src} alt={s.alt} />)}
+        <div class="lr__wipe" aria-hidden="true"></div>
+      </div>
+      <h1 class="lr__a" aria-label="Tanishq Sood"><span class="lr__l">Tanishq</span></h1>
+      <ul class="lr__marg mono" aria-hidden="true"><li>CD</li><li>Ph</li><li>Shoot</li><li>Edit</li></ul>
+      <p class="lr__cap mono"><span class="lr__n">01</span>/0{stills.length} · <span class="lr__c">{stills[0].cap}</span></p>
+    </section>
+    <section class="lr__bot">
+      <p class="lr__b" aria-hidden="true"><span class="lr__l">Sood</span></p>
+      <div class="lr__meta">
+        <p class="mono">Creative Director</p>
+        <p class="mono">Photographer</p>
+        <p class="mono">Content Strategist</p>
+        <p class="mono">Chandigarh, IN</p>
+      </div>
+      <a class="lr__go mono" href="/archive">See the work →</a>
+    </section>
+  </main>
+</Look>
+
+<style>
+  .lr { height: 100svh; display: grid; grid-template-rows: 62fr 38fr; overflow: hidden; background: #d3140f; color: #0b0a09; }
+  .lr__top { position: relative; overflow: hidden; background: #0b0a09; }
+  .lr__frame { position: absolute; inset: 0; clip-path: inset(50% 0 50% 0); }
+  .lr__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; opacity: 0; filter: saturate(.75) contrast(1.08) sepia(.12) hue-rotate(-8deg); }
+  .lr__img.is-on { opacity: 1; }
+  .lr__wipe { position: absolute; inset: 0; background: #d3140f; transform: scaleY(0); transform-origin: 50% 100%; }
+  .lr__a, .lr__b {
+    font-family: 'Big Shoulders Display Variable', sans-serif; font-weight: 900; text-transform: uppercase;
+    line-height: .78; letter-spacing: -.01em; font-size: clamp(88px, 21vw, 360px);
+  }
+  .lr__a { position: absolute; left: clamp(14px, 2.4vw, 36px); top: clamp(12px, 2vw, 28px); color: #e3170f; }
+  .lr__l { display: inline-block; }
+  .lr__a, .lr__b { overflow: hidden; padding-bottom: .04em; }
+  .lr__marg { position: absolute; right: 18px; top: 0; bottom: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: space-around; color: #ff3b2f; font-size: 11px; font-weight: 700; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+  .lr__cap { position: absolute; left: clamp(14px, 2.4vw, 36px); bottom: 14px; color: #f1ece3; opacity: .85; }
+  .lr__bot { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: end; padding: 0 clamp(14px, 2.4vw, 36px) 58px; }
+  .lr__b { justify-self: end; grid-column: 1 / -1; grid-row: 1; align-self: start; margin-top: .02em; }
+  .lr__meta { grid-row: 1; grid-column: 1; align-self: end; display: grid; gap: 3px; }
+  .lr__go { grid-row: 1; grid-column: 2; align-self: end; border-bottom: 1.5px solid; padding-bottom: 2px; }
+  @media (max-width: 700px) {
+    .lr { grid-template-rows: 58fr 42fr; }
+    .lr__marg { display: none; }
+    .lr__bot { padding-bottom: 64px; } .lr__b { font-size: 34vw; }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  const root = document.querySelector<HTMLElement>('.lr')!;
+  const stills: { cap: string }[] = JSON.parse(root.dataset.stills!);
+  const imgs = [...root.querySelectorAll<HTMLElement>('.lr__img')];
+  const wipe = root.querySelector<HTMLElement>('.lr__wipe')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (reduced) {
+    gsap.set('.lr__frame', { clipPath: 'inset(0% 0 0% 0)' });
+  } else {
+    // opening: red page, the frame opens like a letterbox, red block settles, the type slams in, marginalia ticks on
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+    tl.from('.lr__bot', { yPercent: 100, duration: 1.1, ease: 'expo.inOut' })
+      .to('.lr__frame', { clipPath: 'inset(0% 0 0% 0)', duration: 1.4, ease: 'expo.inOut' }, .35)
+      .from('.lr__img.is-on', { scale: 1.35, duration: 2.4, ease: 'power3.out' }, .35)
+      .from('.lr__a .lr__l', { yPercent: 105, duration: 1.1 }, 1.05)
+      .from('.lr__b .lr__l', { yPercent: -105, duration: 1.1 }, 1.15)
+      .from('.lr__marg li', { xPercent: 140, opacity: 0, duration: .7, stagger: .07 }, 1.5)
+      .from('.lr__meta p, .lr__go, .lr__cap', { y: 14, opacity: 0, duration: .8, stagger: .05 }, 1.6);
+  }
+
+  // the still changes behind a red wipe that rises and falls, the counter keeps the order
+  let at = 0;
+  const next = () => {
+    const k = (at + 1) % imgs.length;
+    const swap = () => {
+      imgs[at].classList.remove('is-on'); imgs[k].classList.add('is-on'); at = k;
+      root.querySelector('.lr__n')!.textContent = String(k + 1).padStart(2, '0');
+      root.querySelector('.lr__c')!.textContent = stills[k].cap;
+    };
+    if (reduced) return swap();
+    gsap.timeline()
+      .set(wipe, { transformOrigin: '50% 100%' })
+      .to(wipe, { scaleY: 1, duration: .55, ease: 'expo.in' })
+      .add(swap)
+      .set(wipe, { transformOrigin: '50% 0%' })
+      .to(wipe, { scaleY: 0, duration: .8, ease: 'expo.out' })
+      .from(imgs[k], { scale: 1.12, duration: 3, ease: 'power2.out' }, '<');
+  };
+  setInterval(next, 4200);
+</script>

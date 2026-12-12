@@ -1,0 +1,87 @@
+---
+// Look 2 · Focus Pull. From lexsi.ai (words arriving into focus) and ondo collective (the poetic defocus). The page
+// opens completely out of focus and racks to sharp the way a lens hunts: past the mark, back, then settles. The
+// sentence comes into focus word by word. Afterwards the photograph stays a touch soft and only the area around
+// the pointer is pin sharp, like a shallow depth of field you can move.
+import { getImage } from 'astro:assets';
+import Look from '../../components/looks/Look.astro';
+import { img } from '../../lib/img';
+
+const src = (await getImage({ src: img('hero/f2.jpg'), width: 2000, format: 'webp' })).src;
+const words = 'I started as a photographer obsessed with light.'.split(' ');
+---
+<Look n={2} title="Focus Pull" bg="#060b14" fg="#e9eef5">
+  <main class="fp">
+    <div class="fp__soft" style={`background-image:url(${src})`} role="img" aria-label="A figure sitting in shadow beside a blue lit window"></div>
+    <div class="fp__sharp" style={`background-image:url(${src})`} aria-hidden="true"></div>
+    <div class="fp__copy">
+      <p class="fp__kick mono">Tanishq Sood · Chandigarh</p>
+      <h1 class="fp__line">{words.map((w) => <span class="fp__w">{w} </span>)}</h1>
+      <p class="fp__who">Creative Director, Photographer and Content Strategist.</p>
+    </div>
+    <dl class="fp__lens mono" aria-hidden="true">
+      <div><dt>Focus</dt><dd class="fp__m">∞</dd></div>
+      <div><dt>Lens</dt><dd>50 mm</dd></div>
+      <div><dt>Stop</dt><dd>f / 1.8</dd></div>
+    </dl>
+    <a class="fp__go mono" href="/archive">Enter the archive</a>
+  </main>
+</Look>
+
+<style>
+  .fp { position: relative; height: 100svh; overflow: hidden; --mx: 70%; --my: 45%; --r: 22vmax; }
+  .fp__soft, .fp__sharp { position: absolute; inset: -3%; background: 40% 72% / cover no-repeat; }
+  .fp__soft { filter: blur(var(--b, 7px)) brightness(.82) saturate(1.1); }
+  .fp__sharp {
+    -webkit-mask-image: radial-gradient(circle var(--r) at var(--mx) var(--my), #000 0 35%, transparent 100%);
+    mask-image: radial-gradient(circle var(--r) at var(--mx) var(--my), #000 0 35%, transparent 100%);
+  }
+  .fp::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(270deg, rgba(6,11,20,.85), rgba(6,11,20,.15) 55%, transparent); }
+  .fp__copy { position: absolute; z-index: 2; right: clamp(18px, 5vw, 80px); top: 50%; translate: 0 -50%; max-width: min(760px, 88vw); }
+  .fp__kick { opacity: .7; margin-bottom: 22px; }
+  .fp__line { font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(46px, 6.6vw, 112px); line-height: .98; letter-spacing: -.02em; }
+  .fp__w { display: inline-block; white-space: pre; }
+  .fp__w:nth-child(n+6) { font-style: italic; }
+  .fp__who { margin-top: 26px; font-size: 15px; opacity: .8; }
+  .fp__lens { position: absolute; z-index: 2; left: clamp(18px, 3vw, 44px); top: 22px; margin: 0; display: flex; gap: 22px; }
+  .fp__lens dt { opacity: .5; } .fp__lens dd { margin: 4px 0 0; font-size: 13px; }
+  .fp__go { position: absolute; z-index: 2; right: clamp(18px, 5vw, 80px); bottom: 66px; border: 1px solid rgba(233,238,245,.5); border-radius: 99px; padding: 12px 18px; transition: background .3s, color .3s; }
+  .fp__go:hover { background: #e9eef5; color: #060b14; }
+  @media (max-width: 700px) { .fp__lens { gap: 12px; } .fp::after { background: linear-gradient(0deg, rgba(6,11,20,.85), rgba(6,11,20,.2) 70%); } .fp__copy { top: auto; bottom: 120px; translate: none; left: 18px; } }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  const root = document.querySelector<HTMLElement>('.fp')!;
+  const meter = root.querySelector('.fp__m')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // the moving depth of field: eased toward the pointer
+  const pos = { x: innerWidth * .35, y: innerHeight * .6 };
+  const paint = () => { root.style.setProperty('--mx', `${pos.x}px`); root.style.setProperty('--my', `${pos.y}px`); };
+  const qx = gsap.quickTo(pos, 'x', { duration: .9, ease: 'power3', onUpdate: paint });
+  const qy = gsap.quickTo(pos, 'y', { duration: .9, ease: 'power3', onUpdate: paint });
+  addEventListener('pointermove', (e) => { qx(e.clientX); qy(e.clientY); });
+  paint();
+
+  if (!reduced) {
+    // opening: everything soft, the lens hunts past the mark and back, then the sentence focuses word by word
+    const lens = { b: 46, m: 0 };
+    const draw = () => {
+      root.querySelector<HTMLElement>('.fp__sharp')!.style.filter = `blur(${lens.b}px)`;
+      root.style.setProperty('--b', `${7 + lens.b}px`);
+      meter.textContent = lens.m < .98 ? `${(0.6 + lens.m * 1.8).toFixed(1)} m` : '2.4 m';
+    };
+    gsap.timeline({ onUpdate: draw, onComplete: () => { (root.querySelector('.fp__sharp') as HTMLElement).style.filter = ''; } })
+      .from('.fp__soft, .fp__sharp', { scale: 1.14, duration: 3.2, ease: 'power3.out' }, 0)
+      .to(lens, { b: 0, m: .7, duration: 1.3, ease: 'power3.in' }, .2)
+      .to(lens, { b: 9, m: .55, duration: .35, ease: 'sine.out' })
+      .to(lens, { b: 0, m: 1, duration: .55, ease: 'sine.inOut' });
+    gsap.from('.fp__w', { filter: 'blur(18px)', opacity: 0, y: 10, scale: 1.06, duration: 1.1, ease: 'power3.out', stagger: { each: .09, ease: 'power1.in' }, delay: 1.6 });
+    gsap.from('.fp__kick, .fp__who, .fp__lens, .fp__go', { opacity: 0, filter: 'blur(8px)', duration: 1, stagger: .08, delay: 2.4 });
+    // the sharp spot breathes slightly, like a hand-held focus
+    gsap.to(root, { '--r': '26vmax', duration: 3, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 3 });
+  } else {
+    meter.textContent = '2.4 m';
+  }
+</script>
