@@ -1,0 +1,97 @@
+---
+// Look 9 · Moodboard. The Pinterest boards Tanishq collects, turned into a real pinboard. Prints are dropped onto
+// warm paper one after another, the tape goes on, and the name is stamped in red with a thud that shakes the board.
+// Every print can be picked up, thrown (GSAP Draggable with inertia) and stacked again.
+import { getImage } from 'astro:assets';
+import Look from '../../components/looks/Look.astro';
+import { img } from '../../lib/img';
+
+// [path, alt, note, left %, top %, width vw, rotation]
+const list = [
+  ['photos/20240329-071754.jpg', 'Hills over a river valley', 'hills, 2024', 3, 8, 22, -4],
+  ['photos/20201201-190732.jpg', 'A rose and a pocket watch on an open book', 'first set-ups, 2020', 27, 4, 15, 3],
+  ['photos/20220626-134022.jpg', 'Riding in an auto rickshaw', 'auto, 2022', 70, 6, 15, 5],
+  ['photos/20240329-171913.jpg', 'A painted face on a wooden hut', 'wall art, 2024', 77, 42, 17, -6],
+  ['photos/20201201-192841-1.jpg', 'Spices in wooden spoons on red cloth', 'spices, 2020', 4, 50, 17, 6],
+  ['photos/20230110-224054.jpg', 'A pocket watch among white flowers', 'still life, 2023', 24, 56, 14, -3],
+  ['photos/dsc00394.jpg', 'Pine forest against the sun', 'pines', 60, 52, 15, 2],
+  ['photos/20220502-214453.jpg', 'A page of poetry with lavender', 'words + light, 2022', 48, 6, 13, -2],
+] as const;
+const prints = await Promise.all(list.map(async ([p, alt, note, x, y, w, r]) => ({ alt, note, x, y, w, r, src: (await getImage({ src: img(p), width: 700, format: 'webp' })).src })));
+---
+<Look n={9} title="Moodboard" bg="#e7dfd0" fg="#1d1915">
+  <main class="mb">
+    {prints.map((p, i) => (
+      <figure class="mb__p" style={`--x:${p.x}%;--y:${p.y}%;--w:${p.w}vw;--r:${p.r}deg;z-index:${i + 1}`}>
+        <i class="mb__tape" aria-hidden="true"></i>
+        <img src={p.src} alt={p.alt} draggable="false" />
+        <figcaption>{p.note}</figcaption>
+      </figure>
+    ))}
+    <h1 class="mb__stamp"><span>Tanishq Sood</span><small class="mono">Creative Director · Photographer · Content Strategist</small></h1>
+    <p class="mb__hint mono">Pick up a print and throw it</p>
+  </main>
+</Look>
+
+<style>
+  .mb { position: relative; height: 100svh; overflow: hidden; touch-action: none;
+    background: #e7dfd0 radial-gradient(90% 70% at 50% 40%, #f1eadd, #e2d8c6 80%); }
+  .mb::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .4; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"); }
+  .mb__p { position: absolute; left: var(--x); top: var(--y); width: var(--w); margin: 0; padding: 8px 8px 30px; background: #fbf8f2; rotate: var(--r);
+    box-shadow: 0 1px 1px rgba(0,0,0,.08), 0 14px 30px -12px rgba(60,40,20,.45); cursor: grab; user-select: none; }
+  .mb__p:active { cursor: grabbing; }
+  .mb__p img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; pointer-events: none; }
+  .mb__p figcaption { position: absolute; left: 10px; bottom: 6px; font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 15px; color: #5a4c3d; }
+  .mb__tape { position: absolute; left: 50%; top: -12px; width: 38%; height: 24px; translate: -50% 0; rotate: -3deg; z-index: 2;
+    background: rgba(240,226,190,.72); box-shadow: 0 1px 2px rgba(0,0,0,.1); clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 4% 96%, 0 50%); }
+  .mb__stamp {
+    position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: -7deg; z-index: 50; pointer-events: none; text-align: center;
+    color: #c8241a; border: 5px solid #c8241a; border-radius: 10px; padding: 10px 26px 12px; mix-blend-mode: multiply;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.3 1.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.3 1.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .mb__stamp span { display: block; font-family: 'Big Shoulders Display Variable', sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(54px, 9vw, 150px); line-height: .9; letter-spacing: .01em; }
+  .mb__stamp small { display: block; margin-top: 6px; font-size: clamp(8px, .8vw, 11px); font-weight: 700; }
+  .mb__hint { position: absolute; right: 22px; bottom: 70px; opacity: .6; }
+  @media (max-width: 760px) {
+    .mb__p { width: calc(var(--w) * 2); padding: 5px 5px 22px; }
+    .mb__p figcaption { font-size: 12px; }
+    .mb__p:nth-child(n+7) { display: none; }
+    .mb__stamp { padding: 6px 14px 8px; border-width: 4px; }
+    .mb__stamp small { display: none; }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+  import { Draggable } from 'gsap/Draggable';
+  import { InertiaPlugin } from 'gsap/InertiaPlugin';
+  gsap.registerPlugin(Draggable, InertiaPlugin);
+  const root = document.querySelector<HTMLElement>('.mb')!;
+  const prints = [...root.querySelectorAll<HTMLElement>('.mb__p')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // every print can be picked up and thrown; the one in hand comes to the top and tilts with the throw
+  let top = prints.length + 1;
+  Draggable.create(prints, {
+    bounds: root, inertia: !reduced, edgeResistance: .7,
+    onPress() { (this.target as HTMLElement).style.zIndex = String(++top); gsap.to(this.target, { scale: 1.05, boxShadow: '0 30px 50px -18px rgba(60,40,20,.55)', duration: .25 }); },
+    onRelease() { gsap.to(this.target, { scale: 1, boxShadow: '0 1px 1px rgba(0,0,0,.08), 0 14px 30px -12px rgba(60,40,20,.45)', duration: .4 }); },
+    onDrag() { gsap.to(this.target, { rotation: gsap.utils.clamp(-14, 14, this.deltaX * .8), duration: .4, overwrite: 'auto' }); },
+    onThrowUpdate() { gsap.to(this.target, { rotation: 0, duration: 1, overwrite: 'auto' }); },
+  });
+
+  if (!reduced) {
+    // opening: prints are dropped one by one, tape goes on, then the stamp lands and the board shakes
+    const tl = gsap.timeline();
+    tl.from(prints, {
+      y: () => -innerHeight * 1.1, rotation: () => gsap.utils.random(-30, 30), scale: 1.25, duration: .9, ease: 'back.out(1.3)',
+      stagger: { each: .11, ease: 'power1.in' },
+    })
+      .from('.mb__tape', { scaleX: 0, opacity: 0, duration: .35, ease: 'power3.out', stagger: .06 }, '-=.4')
+      .from('.mb__stamp', { scale: 3.2, opacity: 0, rotate: -22, duration: .38, ease: 'power4.in' }, '+=.1')
+      .to(root, { keyframes: { x: [0, -9, 7, -4, 2, 0], y: [0, 5, -4, 2, 0, 0] }, duration: .45, ease: 'none' })
+      .from('.mb__hint', { opacity: 0, duration: .6 });
+  }
+</script>
