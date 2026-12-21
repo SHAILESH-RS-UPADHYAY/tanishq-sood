@@ -1,0 +1,90 @@
+---
+// Hero · Focus Pull (from /looks/2, picked by Tanishq). The frame opens out of focus and racks to sharp the way a
+// lens hunts, the sentence focuses word by word, then a shallow depth of field follows the pointer.
+import '@fontsource/instrument-serif';
+import '@fontsource/instrument-serif/400-italic.css';
+import { getImage } from 'astro:assets';
+import { img } from '../../lib/img';
+
+const src = (await getImage({ src: img('hero/f2.jpg'), width: 2000, format: 'webp' })).src;
+const words = 'I started as a photographer obsessed with light.'.split(' ');
+---
+<section class="fp" id="top" aria-labelledby="fp-title" data-ground="#060B14" data-ink="#E9EEF5" data-accent="#9FC2EE">
+  <div class="fp__soft" style={`background-image:url(${src})`} role="img" aria-label="A figure sitting in shadow beside a blue lit window"></div>
+  <div class="fp__sharp" style={`background-image:url(${src})`} aria-hidden="true"></div>
+  <div class="fp__copy">
+    <p class="fp__kick mono">Tanishq Sood · Chandigarh</p>
+    <h1 id="fp-title" class="fp__line">{words.map((w) => <span class="fp__w">{w} </span>)}</h1>
+    <p class="fp__who">Creative Director, Photographer and Content Strategist.</p>
+    <a class="fp__go mono" href="/archive">Enter the archive</a>
+  </div>
+  <dl class="fp__lens mono" aria-hidden="true">
+    <div><dt>Focus</dt><dd class="fp__m">2.4 m</dd></div>
+    <div><dt>Lens</dt><dd>50 mm</dd></div>
+    <div><dt>Stop</dt><dd>f / 1.8</dd></div>
+  </dl>
+</section>
+
+<style>
+  .fp { position: relative; height: 100svh; min-height: 560px; overflow: hidden; color: #e9eef5; background: #060b14; --mx: 35%; --my: 60%; --r: 22vmax; }
+  .fp__soft, .fp__sharp { position: absolute; inset: -3%; background: 40% 72% / cover no-repeat; }
+  .fp__soft { filter: blur(var(--b, 7px)) brightness(.82) saturate(1.1); }
+  .fp__sharp {
+    -webkit-mask-image: radial-gradient(circle var(--r) at var(--mx) var(--my), #000 0 35%, transparent 100%);
+    mask-image: radial-gradient(circle var(--r) at var(--mx) var(--my), #000 0 35%, transparent 100%);
+  }
+  .fp::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(270deg, rgba(6,11,20,.85), rgba(6,11,20,.15) 55%, transparent); }
+  .fp__copy { position: absolute; z-index: 2; right: var(--gut); top: 50%; translate: 0 -46%; max-width: min(760px, 88vw); }
+  .fp__kick { opacity: .7; margin-bottom: 22px; }
+  .fp__line { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: clamp(44px, 6.6vw, 112px); line-height: .98; letter-spacing: -.02em; }
+  .fp__w { display: inline-block; white-space: pre; }
+  .fp__w:nth-child(n+6) { font-style: italic; }
+  .fp__who { margin-top: 26px; font-size: 15px; opacity: .8; }
+  .fp__go { display: inline-block; margin-top: 34px; border: 1px solid rgba(233,238,245,.5); border-radius: 99px; padding: 13px 20px; transition: background .3s, color .3s; }
+  .fp__go:hover, .fp__go:focus-visible { background: #e9eef5; color: #060b14; }
+  .fp__lens { position: absolute; z-index: 2; left: var(--gut); bottom: 26px; display: flex; gap: 22px; }
+  .fp__lens dt { opacity: .5; } .fp__lens dd { margin-top: 4px; font-size: 13px; }
+  @media (max-width: 700px) {
+    .fp::after { background: linear-gradient(0deg, rgba(6,11,20,.9), rgba(6,11,20,.2) 70%); }
+    .fp__copy { top: auto; bottom: 100px; translate: none; left: var(--gut); }
+    .fp__lens { gap: 14px; }
+  }
+</style>
+
+<script>
+  import { gsap, ready, reduced } from '../../scripts/core';
+  const root = document.querySelector<HTMLElement>('.fp')!;
+  const sharp = root.querySelector<HTMLElement>('.fp__sharp')!;
+  const meter = root.querySelector('.fp__m')!;
+
+  // the moving depth of field, eased toward the pointer while the hero is on screen
+  const pos = { x: innerWidth * .35, y: innerHeight * .6 };
+  const paint = () => { root.style.setProperty('--mx', `${pos.x}px`); root.style.setProperty('--my', `${pos.y}px`); };
+  const qx = gsap.quickTo(pos, 'x', { duration: .9, ease: 'power3', onUpdate: paint });
+  const qy = gsap.quickTo(pos, 'y', { duration: .9, ease: 'power3', onUpdate: paint });
+  root.addEventListener('pointermove', (e) => { const r = root.getBoundingClientRect(); qx(e.clientX - r.left); qy(e.clientY - r.top); });
+  paint();
+
+  if (!reduced) {
+    // hold everything soft until the page is ready, then the lens hunts past the mark and back
+    const lens = { b: 46, m: 0 };
+    const draw = () => {
+      sharp.style.filter = `blur(${lens.b}px)`;
+      root.style.setProperty('--b', `${7 + lens.b}px`);
+      meter.textContent = lens.m < .98 ? `${(0.6 + lens.m * 1.8).toFixed(1)} m` : '2.4 m';
+    };
+    draw();
+    gsap.set('.fp__w', { opacity: 0, filter: 'blur(18px)' });
+    gsap.set('.fp__kick, .fp__who, .fp__go, .fp__lens', { opacity: 0 });
+    ready.then(() => {
+      gsap.timeline({ onUpdate: draw, onComplete: () => { sharp.style.filter = ''; } })
+        .from('.fp__soft, .fp__sharp', { scale: 1.14, duration: 3.2, ease: 'power3.out' }, 0)
+        .to(lens, { b: 0, m: .7, duration: 1.3, ease: 'power3.in' }, .2)
+        .to(lens, { b: 9, m: .55, duration: .35, ease: 'sine.out' })
+        .to(lens, { b: 0, m: 1, duration: .55, ease: 'sine.inOut' });
+      gsap.fromTo('.fp__w', { y: 10, scale: 1.06 }, { opacity: 1, filter: 'blur(0px)', y: 0, scale: 1, duration: 1.1, ease: 'power3.out', stagger: { each: .09, ease: 'power1.in' }, delay: 1.4 });
+      gsap.fromTo('.fp__kick, .fp__who, .fp__go, .fp__lens', { filter: 'blur(8px)' }, { opacity: 1, filter: 'blur(0px)', duration: 1, stagger: .08, delay: 2.2 });
+      gsap.to(root, { '--r': '26vmax', duration: 3, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 3 });
+    });
+  }
+</script>

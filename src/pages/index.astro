@@ -2,9 +2,7 @@
 // Home: the Swatch direction (see DESIGN.md). Inner pages keep the Base layout for now.
 import '../styles/home.css';
 import { profile } from '../data/site';
-import { frames, frameTheme } from '../data/home';
-import { inkFor } from '../lib/colour';
-import Hero from '../components/home/Hero.astro';
+import FocusHero from '../components/home/FocusHero.astro';
 import Statement from '../components/home/Statement.astro';
 import Work from '../components/home/Work.astro';
 import Disciplines from '../components/home/Disciplines.astro';
@@ -15,11 +13,10 @@ import archivoFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-n
 import monoFont from '@fontsource-variable/martian-mono/files/martian-mono-latin-wdth-normal.woff2?url';
 import serifFont from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-italic.woff2?url';
 
-const t0 = frameTheme(frames[0]);
+const t0 = { ground: '#060B14', ink: '#E9EEF5', accent: '#9FC2EE', muted: '#7d8a9c' };
 const title = `${profile.name} · Creative Director, Photographer, Content Strategist`;
 const description = 'Tanishq Sood is a Chandigarh-based creative director, photographer and content strategist. Built on instinct. Informed by data.';
 const year = new Date().getFullYear();
-const no = (i: number) => String(i + 1).padStart(2, '0');
 ---
 <!doctype html>
 <html lang="en" style={`--ground:${t0.ground};--ink:${t0.ink};--accent:${t0.accent};--muted:${t0.muted}`}>
@@ -39,18 +36,17 @@ const no = (i: number) => String(i + 1).padStart(2, '0');
     <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
     <script is:inline>
-      // Decide the entrance before first paint: curtain (from an inner page), colour bars (first visit) or straight in.
+      // Decide the entrance before first paint: curtain (from an inner page) or straight in.
       (function () {
         var h = document.documentElement;
         var motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
         try {
           if (sessionStorage.getItem('ts-shutter') === '1') h.classList.add('shutter-closed');
-          else if (motion && !sessionStorage.getItem('ts-visited')) h.classList.add('first-visit');
         } catch (e) {}
         if (!motion) return h.classList.add('reduced');
         h.classList.add('anim');
         // If the page script never arrives, show the page anyway.
-        setTimeout(function () { if (!h.classList.contains('is-ready')) h.classList.remove('anim', 'first-visit'); }, 9000);
+        setTimeout(function () { if (!h.classList.contains('is-ready')) h.classList.remove('anim'); }, 9000);
       })();
     </script>
   </head>
@@ -69,7 +65,7 @@ const no = (i: number) => String(i + 1).padStart(2, '0');
     </header>
 
     <main id="main">
-      <Hero />
+      <FocusHero />
       <Statement />
       <Work />
       <Disciplines />
@@ -84,120 +80,17 @@ const no = (i: number) => String(i + 1).padStart(2, '0');
       <a href="#top" data-top>Back to top</a>
     </footer>
 
-    <div class="bars" aria-hidden="true">
-      <div class="bars__top">
-        <span class="bars__name">{profile.name}</span>
-        <span class="mono" data-bars-tc>00:00:00:00</span>
-      </div>
-      <div class="bars__field">
-        {frames.map((f, i) => <i class="bars__bar" style={`--c:${f.chips[0]};--i:${i}`}></i>)}
-        <ol class="bars__labels">
-          {frames.map((f, i) => (
-            <li style={`--k:${inkFor(f.chips[0])}`}>
-              <span class="mono">{no(i)}</span><b>{f.label}</b><span class="mono">{f.chips[0]}</span>
-            </li>
-          ))}
-        </ol>
-        <span class="bars__head"></span>
-      </div>
-    </div>
-
     <div class="shutter" aria-hidden="true">
       <div class="shutter__curtain"></div>
       <p class="shutter__read"><span data-read-label></span></p>
     </div>
 
     <script>
-      import { gsap, ScrollTrigger, track, progress, markReady, lockScroll, reduced } from '../scripts/core';
+      import { ScrollTrigger, markReady } from '../scripts/core';
       import '../scripts/chrome';
       import '../scripts/theme';
 
-      const html = document.documentElement;
-      const bars = document.querySelector<HTMLElement>('.bars');
-      try { sessionStorage.setItem('ts-visited', '1'); } catch { /* private mode */ }
-
-      if (bars && html.classList.contains('first-visit') && !reduced) open(bars);
-      else {
-        bars?.remove();
-        if (!html.classList.contains('shutter-closed')) markReady(); // chrome.ts opens the curtain otherwise
-      }
-
-      /* Opening: five colour bars rise as the first frame loads, under a playhead and a running timecode.
-         Then the cut: bar 01 becomes the page, the rest drop into the hero timeline. */
-      function open(el: HTMLElement) {
-        lockScroll(true);
-        const cols = [...el.querySelectorAll<HTMLElement>('.bars__bar')];
-        const labels = [...el.querySelectorAll<HTMLElement>('.bars__labels li')];
-        const head = el.querySelector<HTMLElement>('.bars__head')!;
-        const tc = el.querySelector<HTMLElement>('[data-bars-tc]')!;
-        const slide = document.querySelector<HTMLElement>('.slide.is-on');
-        const loaded = (im: HTMLImageElement) => (im.complete ? Promise.resolve() : new Promise<void>((done) => {
-          im.addEventListener('load', () => done(), { once: true });
-          im.addEventListener('error', () => done(), { once: true });
-        }));
-
-        track(document.fonts.ready);
-        const photo = slide?.querySelector('img');
-        if (photo) track(loaded(photo));
-        const matte = slide?.style.getPropertyValue('--m').match(/url\((.+?)\)/)?.[1];
-        if (matte) { const m = new Image(); m.src = matte; track(loaded(m)); }
-
-        const MIN = 1.5; // seconds the bars take when everything is cached
-        const MAX = 6;   // never hold the page longer than this
-        const t0 = performance.now();
-        const two = (n: number) => String(Math.floor(n)).padStart(2, '0');
-        const rise = gsap.parseEase('power3.out');
-        let shown = 0;
-        let done = false;
-
-        const tick = () => {
-          const sec = (performance.now() - t0) / 1000;
-          tc.textContent = `00:00:${two(sec)}:${two((sec % 1) * 25)}`;
-          // the playhead follows the clock but never passes what has loaded
-          const goal = sec > MAX ? 1 : Math.min(1, sec / MIN, 0.15 + progress() * 0.85);
-          shown += (goal - shown) * 0.16;
-          head.style.transform = `translateX(${(shown * innerWidth).toFixed(1)}px)`;
-          cols.forEach((c, i) => {
-            const v = rise(gsap.utils.clamp(0, 1, shown * 5.6 - i)); // a bar rises as the playhead crosses its column
-            c.style.transform = `scaleY(${v.toFixed(4)})`;
-            labels[i].style.opacity = String(gsap.utils.clamp(0, 1, v * 3 - 2));
-          });
-          if (!done && goal >= 1 && shown > 0.995) cut();
-        };
-        gsap.ticker.add(tick);
-
-        function cut() {
-          done = true;
-          gsap.ticker.remove(tick);
-          const clips = [...document.querySelectorAll<HTMLElement>('.tl__bar')].map((b) => b.getBoundingClientRect());
-          const tl = gsap.timeline({ onComplete: () => el.remove() });
-          tl.to([...labels, head, el.querySelector('.bars__top')], { opacity: 0, duration: 0.22, ease: 'none' }, 0);
-
-          const r0 = cols[0].getBoundingClientRect();
-          tl.set(cols[0], { transformOrigin: '0% 100%' }, 0)
-            .to(cols[0], { scaleX: innerWidth / r0.width + 0.02, scaleY: innerHeight / r0.height + 0.02, duration: 0.8, ease: 'expo.inOut' }, 0.05);
-
-          cols.slice(1).forEach((c, k) => {
-            const r = c.getBoundingClientRect();
-            const t = clips[k + 1];
-            if (!t) return;
-            tl.set(c, { transformOrigin: '0% 0%', zIndex: 2 }, 0)
-              .to(c, {
-                x: t.left - r.left, y: t.top - r.top, scaleX: t.width / r.width, scaleY: t.height / r.height,
-                duration: 0.95, ease: 'expo.inOut',
-              }, 0.05 + k * 0.04);
-          });
-
-          // bar 01 now covers the screen in the page's own ground: swap it for the page
-          tl.add(() => {
-            el.style.background = 'transparent';
-            el.style.pointerEvents = 'none';
-            cols[0].style.visibility = 'hidden';
-            lockScroll(false);
-            markReady();
-          }, 0.86);
-        }
-      }
+      if (!document.documentElement.classList.contains('shutter-closed')) markReady(); // chrome.ts opens the curtain otherwise
 
       /* The nav gets a ground-coloured backing once the page moves, and steps aside on the way down. */
       const nav = document.querySelector<HTMLElement>('.nav');
