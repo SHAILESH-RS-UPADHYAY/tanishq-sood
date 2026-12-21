@@ -86,13 +86,15 @@ const cats = ['All', ...Array.from(new Set(tiles.map((t) => t.cat)))];
 
 <style>
   .arc { padding-top: calc(var(--nav-h) + 10vh); padding-bottom: 8rem; }
-  .arc__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); align-items: end; }
-  .arc__title { grid-column: 1 / 9; font-size: var(--fs-mega); font-stretch: 100%; }
-  .arc__head p { grid-column: 9 / -1; }
-  .arc__filters { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin: 3rem 0 2.4rem; position: sticky; top: var(--nav-h); z-index: 5; padding: 0.8rem 0; background: linear-gradient(var(--ink) 70%, transparent); }
-  .arc__filters button { padding: 0.5rem 0; color: var(--fg-faint); transition: color 0.3s; }
-  .arc__filters button sup { color: var(--tungsten); margin-left: 0.2rem; font-size: 0.55rem; }
-  .arc__filters button[aria-pressed='true'] { color: var(--fg); }
+  .arc__head { display: grid; gap: 1.2rem; }
+  .arc__title { font-size: var(--fs-mega); font-stretch: 100%; line-height: .9; }
+  .arc__head p { max-width: 44ch; }
+  .arc__filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 2rem 0 1.6rem; position: sticky; top: var(--nav-h); z-index: 5; padding: 0.75rem 0; background: var(--bg); }
+  .arc__filters button { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.9rem; border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); border-radius: 99px; color: var(--fg-faint); transition: color 0.3s, background 0.3s, border-color 0.3s; }
+  .arc__filters button:hover { color: var(--fg); border-color: color-mix(in srgb, var(--fg) 45%, transparent); }
+  .arc__filters button sup { vertical-align: baseline; font-size: 0.6rem; line-height: 1; padding: 0.2rem 0.4rem; border-radius: 99px; background: color-mix(in srgb, var(--fg) 10%, transparent); color: var(--tungsten); font-variant-numeric: tabular-nums; }
+  .arc__filters button[aria-pressed='true'] { color: var(--bg); background: var(--fg); border-color: var(--fg); }
+  .arc__filters button[aria-pressed='true'] sup { background: var(--bg); color: var(--fg); }
   .arc__grid { columns: 4 260px; column-gap: clamp(0.8rem, 1.4vw, 1.2rem); }
   .arc__tile { break-inside: avoid; margin-bottom: clamp(0.8rem, 1.4vw, 1.2rem); }
   .arc__tile.is-out { display: none; }
@@ -113,7 +115,8 @@ const cats = ['All', ...Array.from(new Set(tiles.map((t) => t.cat)))];
   .loupe__next { right: calc(var(--gutter) - 1rem); top: 50%; transform: translateY(-50%); }
   .loupe__close { right: calc(var(--gutter) - 1rem); top: 1rem; }
   @media (max-width: 860px) {
-    .arc__title, .arc__head p { grid-column: 1 / -1; }
+    .arc__filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }
+    .arc__filters button { flex: none; }
   }
 </style>
 
