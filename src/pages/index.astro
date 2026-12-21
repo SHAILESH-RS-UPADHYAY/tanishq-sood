@@ -3,6 +3,7 @@
 import '../styles/home.css';
 import { profile } from '../data/site';
 import FocusHero from '../components/home/FocusHero.astro';
+import ThreeHats from '../components/home/ThreeHats.astro';
 import Statement from '../components/home/Statement.astro';
 import Work from '../components/home/Work.astro';
 import Disciplines from '../components/home/Disciplines.astro';
@@ -66,6 +67,7 @@ const year = new Date().getFullYear();
 
     <main id="main">
       <FocusHero />
+      <ThreeHats />
       <Statement />
       <Work />
       <Disciplines />
