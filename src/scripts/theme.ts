@@ -70,12 +70,3 @@ export function retheme(el: Element, t: Theme, at?: { x: number; y: number }) {
 
 document.querySelectorAll<HTMLElement>('[data-ground]').forEach((el) =>
   zone(el, make(el.dataset.ground!, el.dataset.ink || undefined, el.dataset.accent || undefined)));
-
-/* ---------- the colour the visitor picked, kept for the contact section ---------- */
-export const picked = {
-  get: () => { try { return sessionStorage.getItem('ts-pick'); } catch { return null; } },
-  set: (c: string) => {
-    try { sessionStorage.setItem('ts-pick', c); } catch {}
-    dispatchEvent(new CustomEvent('ts:pick', { detail: c }));
-  },
-};

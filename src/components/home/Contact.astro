@@ -1,15 +1,13 @@
 ---
-// Contact. The section takes the colour the visitor picked at the top of the page, or frame 04's red if they
-// picked none, and floods in with it. The email crosses the width under a playhead that reads the visit's timecode.
+// Contact. The section floods in with frame 04's red. The email crosses the width under a playhead that reads the visit's timecode.
 import { profile } from '../../data/site';
 import { frames, frameTheme } from '../../data/home';
 
 const k = 3; // frame 04, the red dress
 const t = frameTheme(frames[k]);
-const from = `from frame ${String(k + 1).padStart(2, '0')}`;
 const [user, domain] = profile.email.split('@');
 ---
-<section class="ct" id="contact" aria-labelledby="ct-title" data-ground={t.ground} data-ink={t.ink} data-accent={t.accent} data-flood data-from={from}>
+<section class="ct" id="contact" aria-labelledby="ct-title" data-ground={t.ground} data-ink={t.ink} data-accent={t.accent} data-flood>
   <h2 id="ct-title" class="sr-only">Contact</h2>
   <div class="ct__in wrap">
     <p class="ct__open">Open to senior creative, content and photography roles, relocation, and freelance shoots across India and abroad.</p>
@@ -28,7 +26,7 @@ const [user, domain] = profile.email.split('@');
     <dl class="ct__meta">
       <div><dt>{profile.city}</dt><dd class="mono" data-clock>--:-- IST</dd></div>
       <div><dt data-golden-label>Next golden hour</dt><dd class="mono" data-golden>--:-- IST</dd></div>
-      <div><dt>This colour</dt><dd class="mono"><i></i><span data-pick>{t.ground}</span> · <span data-pick-from>{from}</span></dd></div>
+      <div><dt>This colour</dt><dd class="mono"><i></i><span>{t.ground}</span></dd></div>
     </dl>
   </div>
 </section>
@@ -70,8 +68,6 @@ const [user, domain] = profile.email.split('@');
 <script>
   import { gsap, reduced } from '../../scripts/core';
   import { fit } from '../../scripts/fit';
-  import { retheme, picked } from '../../scripts/theme';
-  import { theme } from '../../lib/colour';
   import { nextGoldenHour } from '../../scripts/sun';
 
   const sec = document.querySelector<HTMLElement>('.ct');
@@ -79,18 +75,6 @@ const [user, domain] = profile.email.split('@');
 
   function init(sec: HTMLElement) {
     fit([sec.querySelector<HTMLElement>('.ct__fit')!]);
-
-    /* ---------- the colour: the visitor's pick, or frame 04 ---------- */
-    const own = theme(sec.dataset.ground!, sec.dataset.ink, sec.dataset.accent);
-    const hex = sec.querySelector<HTMLElement>('[data-pick]')!;
-    const src = sec.querySelector<HTMLElement>('[data-pick-from]')!;
-    const show = (c: string | null) => {
-      retheme(sec, c ? theme(c) : own);
-      hex.textContent = (c ?? own.ground).toUpperCase();
-      src.textContent = c ? 'your pick' : sec.dataset.from!;
-    };
-    show(picked.get());
-    addEventListener('ts:pick', (e) => show((e as CustomEvent<string>).detail));
 
     /* ---------- Chandigarh time and the next golden hour ---------- */
     const clock = sec.querySelector<HTMLElement>('[data-clock]')!;
